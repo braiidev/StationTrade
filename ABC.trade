@@ -1,0 +1,26 @@
+
+## A→B→C — Checklist rápido de decisión
+
+**A — Sesgo (contexto mayor)**
+- [ ] EMA2400 angulada (no plana)
+- [ ] EMA600 angulada, adelantada a favor de EMA2400
+- [ ] Precio del lado correcto de ambas
+
+→ Si falla algo acá: **descartar, ni cuenta como setup**
+
+**B — Pullback (evidencia del retroceso)**
+- [ ] Precio retrocede hasta EMA48
+- [ ] EMA20 perfora EMA48 en contra de la tendencia (evidencia objetiva del pullback)
+- [ ] Reacción débil visible en el precio (no impulso fuerte continuando en contra)
+
+→ Si EMA20 no perfora o el impulso en contra es fuerte: **no es pullback todavía, esperar**
+
+**C — Reconquista (nace la hipótesis)**
+- [ ] EMA20 vuelve a cruzar sobre EMA48 (a favor de tendencia)
+- [ ] Vela de reversión con cuerpo dominante en dirección del sesgo
+
+→ Si se cumple: **marcar foto, clasificar después en LIMPIO/MEDIO/FALLIDO**
+
+---
+
+Con esto ya tenés algo binario y rápido para recorrer gráficos sin quedarte pensando. Cuando juntes las primeras 20-30 fotos, volvé y afinamos los límites de las categorías con casos reales tuyos — ahí vas a ver patrones que ahora no podemos anticipar en teoría.
