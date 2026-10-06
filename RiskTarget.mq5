@@ -218,6 +218,7 @@ void Btn(string n, string txt, int x, int y, int w, int h, color c)
    ObjectSetInteger(g_chart, n, OBJPROP_FONTSIZE, 9);
    ObjectSetInteger(g_chart, n, OBJPROP_SELECTABLE, false);
    ObjectSetInteger(g_chart, n, OBJPROP_CORNER, CORNER_LEFT_UPPER);
+   ObjectSetInteger(g_chart, n, OBJPROP_HIDDEN, true);
    ObjectSetInteger(g_chart, n, OBJPROP_BACK, false);
    ObjectSetInteger(g_chart, n, OBJPROP_ZORDER, 99999);
    ObjectSetString(g_chart, n, OBJPROP_FONT, "Consolas");
@@ -231,6 +232,7 @@ void Lbl(string n, string txt, int x, int y, color c, int fs=9)
    ObjectSetInteger(g_chart, n, OBJPROP_COLOR, c);
    ObjectSetInteger(g_chart, n, OBJPROP_FONTSIZE, fs);
    ObjectSetInteger(g_chart, n, OBJPROP_CORNER, CORNER_LEFT_UPPER);
+   ObjectSetInteger(g_chart, n, OBJPROP_HIDDEN, true);
    ObjectSetInteger(g_chart, n, OBJPROP_BACK, false);
    ObjectSetInteger(g_chart, n, OBJPROP_SELECTABLE, false);
    ObjectSetInteger(g_chart, n, OBJPROP_ZORDER, 99999);
@@ -245,6 +247,8 @@ void LblR(string n, string txt, int pad, int y, color c, int fs=8)
    ObjectSetInteger(g_chart, n, OBJPROP_COLOR, c);
    ObjectSetInteger(g_chart, n, OBJPROP_FONTSIZE, fs);
    ObjectSetInteger(g_chart, n, OBJPROP_CORNER, CORNER_RIGHT_UPPER);
+   ObjectSetInteger(g_chart, n, OBJPROP_ALIGN, ALIGN_RIGHT);
+   ObjectSetInteger(g_chart, n, OBJPROP_HIDDEN, true);
    ObjectSetInteger(g_chart, n, OBJPROP_BACK, false);
    ObjectSetInteger(g_chart, n, OBJPROP_SELECTABLE, false);
    ObjectSetInteger(g_chart, n, OBJPROP_ZORDER, 99999);
@@ -265,6 +269,7 @@ void Edit(string n, string txt, int x, int y, int w, int h)
    ObjectSetInteger(g_chart, n, OBJPROP_CORNER, CORNER_LEFT_UPPER);
    ObjectSetInteger(g_chart, n, OBJPROP_READONLY, false);
    ObjectSetInteger(g_chart, n, OBJPROP_SELECTABLE, false);
+   ObjectSetInteger(g_chart, n, OBJPROP_HIDDEN, true);
    ObjectSetInteger(g_chart, n, OBJPROP_BACK, false);
    ObjectSetInteger(g_chart, n, OBJPROP_ZORDER, 99999);
    ObjectSetString(g_chart, n, OBJPROP_FONT, "Consolas");
@@ -277,7 +282,7 @@ void HLine(string n, double price, color c, ENUM_LINE_STYLE style, int width, st
       ObjectCreate(g_chart, n, OBJ_HLINE, 0, 0, 0);
       ObjectSetInteger(g_chart, n, OBJPROP_SELECTABLE, true);
       ObjectSetInteger(g_chart, n, OBJPROP_SELECTED, false);
-      ObjectSetInteger(g_chart, n, OBJPROP_HIDDEN, false);
+      ObjectSetInteger(g_chart, n, OBJPROP_HIDDEN, true);
       ObjectSetInteger(g_chart, n, OBJPROP_BACK, false);
       ObjectSetInteger(g_chart, n, OBJPROP_ZORDER, 99998);
       ObjectSetInteger(g_chart, n, OBJPROP_STYLE, style);
@@ -322,6 +327,7 @@ void CreatePanel()
    ObjectSetInteger(g_chart, O_BG, OBJPROP_YSIZE, PH);
    ObjectSetInteger(g_chart, O_BG, OBJPROP_BGCOLOR, C_BG);
    ObjectSetString(g_chart, O_BG, OBJPROP_TEXT, " ");
+   ObjectSetInteger(g_chart, O_BG, OBJPROP_HIDDEN, true);
    ObjectSetInteger(g_chart, O_BG, OBJPROP_BORDER_COLOR, C'100,100,100');
    ObjectSetInteger(g_chart, O_BG, OBJPROP_BORDER_TYPE, BORDER_RAISED);
    ObjectSetInteger(g_chart, O_BG, OBJPROP_BACK, false);
