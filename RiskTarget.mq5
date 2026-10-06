@@ -118,6 +118,8 @@ int    g_digits;
 double g_point;
 double g_tick_val;
 double g_tick_sz;
+double g_rate = 1.0;
+string g_note = "";
 
 string g_pn[];
 int    g_px[];
@@ -157,21 +159,35 @@ double StepL(double lots)
 double RiskLots(double amount, double dist)
 {
    if(dist <= 0 || g_tick_sz <= 0 || g_tick_val <= 0) return 0;
-   double per_lot = (dist / g_tick_sz) * g_tick_val;
+   double per_lot = (dist / g_tick_sz) * g_tick_val * g_rate;
    if(per_lot <= 0) return 0;
    return StepL(amount / per_lot);
 }
 
 double DistForRisk(double amount, double lots)
 {
-   if(lots <= 0 || g_tick_sz <= 0 || g_tick_val <= 0) return 0;
-   return (amount / (g_tick_val * lots)) * g_tick_sz;
+   if(lots <= 0 || g_tick_sz <= 0 || g_tick_val <= 0 || g_rate <= 0) return 0;
+   return (amount / (g_tick_val * g_rate * lots)) * g_tick_sz;
 }
 
 double UsdForSlot(double dist, double lots)
 {
    if(dist <= 0 || g_tick_sz <= 0 || g_tick_val <= 0) return 0;
-   return (dist / g_tick_sz) * g_tick_val * lots;
+   return (dist / g_tick_sz) * g_tick_val * lots * g_rate;
+}
+
+double RateToAccount()
+{
+   string up  = SymbolInfoString(g_sym, SYMBOL_CURRENCY_PROFIT);
+   string acc = AccountInfoString(ACCOUNT_CURRENCY);
+   if(up == "" || acc == "") { g_note = ""; return 1.0; }
+   if(up == acc) { g_note = ""; return 1.0; }
+   string p = up + acc;
+   if(SymbolSelect(p, true) && SymbolInfoDouble(p, SYMBOL_BID) > 0) { g_note = ""; return SymbolInfoDouble(p, SYMBOL_BID); }
+   p = acc + up;
+   if(SymbolSelect(p, true) && SymbolInfoDouble(p, SYMBOL_BID) > 0) { g_note = ""; return 1.0 / SymbolInfoDouble(p, SYMBOL_BID); }
+   g_note = StringFormat("Moneda %s != cuenta %s: $ sin convertir", up, acc);
+   return 1.0;
 }
 
 int PriceToY(double price)
@@ -446,6 +462,7 @@ void Calc()
    double bal = AccountInfoDouble(ACCOUNT_BALANCE);
    g_tick_val = SymbolInfoDouble(g_sym, SYMBOL_TRADE_TICK_VALUE);
    g_tick_sz  = SymbolInfoDouble(g_sym, SYMBOL_TRADE_TICK_SIZE);
+   g_rate = RateToAccount();
 
    //--- Determina la distancia efectiva del SL
    double dist_sl = 0;
@@ -520,6 +537,8 @@ void Calc()
       g.warn = (g.warn == "" ? "" : g.warn + "  |  ") + StringFormat("Lote %.2f fuera [%.2f..%.2f]", g.lot, mn, mx);
    if(g.tp_pip < g.sl_pip)
       g.warn = (g.warn == "" ? "" : g.warn + "  |  ") + "TP < SL en pips";
+   if(g_note != "")
+      g.warn = (g.warn == "" ? g_note : g_note + "  |  " + g.warn);
 }
 
 void Draw()
