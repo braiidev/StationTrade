@@ -203,9 +203,7 @@ int PriceToY(double price)
 
 int TextW(string t, int fs)
 {
-   int w = 0, h = 0;
-   TextGetSize(t, "Consolas", fs, w, h);
-   return w;
+   return (int)(StringLen(t) * fs * 0.62) + 6;
 }
 
 //==================================================
