@@ -1,11 +1,10 @@
 # TODO
 
 ## Doing
-- v0.3-6 feat: persistir overrides de SL/TP (precios absolutos) entre sesiones de MT5
-
-## Next
 - v0.3-7 feat: vista previa de arrastre de Entry en modo Live (flag drag_en; al soltar
   se re-ancla al precio), hoy se re-ancla mientras se arrastra
+
+## Next
 - v0.3-6 feat: persistir overrides de SL/TP (precios absolutos) entre sesiones de MT5
 - v0.3-7 feat: vista previa de arrastre de Entry en modo Live (flag drag_en; al soltar
   se re-ancla al precio), hoy se re-ancla mientras se arrastra

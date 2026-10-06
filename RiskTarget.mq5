@@ -659,7 +659,7 @@ void SaveSettings()
    int handle = FileOpen(SETTINGS_FILE, FILE_TXT | FILE_CSV | FILE_WRITE, ",");
    if(handle == INVALID_HANDLE) return;
    FileWrite(handle, (int)g.power, (int)g.live, (int)g.buy, (int)g.collapse, g.block, g.risk_src,
-             g.risk_pct, g.lot, g.sl_pip, g.r, g.tp_pip);
+             g.risk_pct, g.lot, g.sl_pip, g.r, g.tp_pip, g.sl_ovr, g.tp_ovr);
    FileClose(handle);
 }
 
@@ -678,6 +678,8 @@ void LoadSettings()
    g.sl_pip   = FileReadNumber(handle);
    g.r        = FileReadNumber(handle);
    g.tp_pip   = FileReadNumber(handle);
+   g.sl_ovr   = FileReadNumber(handle);
+   g.tp_ovr   = FileReadNumber(handle);
    FileClose(handle);
    if(g.sl_pip <= 0) g.sl_pip = InpSlPips;
    if(g.risk_pct <= 0) g.risk_pct = InpRiskPct;
