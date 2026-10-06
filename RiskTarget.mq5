@@ -201,6 +201,13 @@ int PriceToY(double price)
    return (int)((pmax - price) / (pmax - pmin) * h);
 }
 
+int TextW(string t, int fs)
+{
+   int w = 0, h = 0;
+   TextGetSize(t, "Consolas", fs, w, h);
+   return w;
+}
+
 //==================================================
 //| Objetos UI                                     |
 //==================================================
@@ -241,13 +248,13 @@ void Lbl(string n, string txt, int x, int y, color c, int fs=9)
 
 void LblR(string n, string txt, int pad, int y, color c, int fs=8)
 {
-   ObjectSetInteger(g_chart, n, OBJPROP_XDISTANCE, pad);
+   ObjectSetInteger(g_chart, n, OBJPROP_XDISTANCE, pad + TextW(txt, fs) + 2);
    ObjectSetInteger(g_chart, n, OBJPROP_YDISTANCE, y);
    ObjectSetString(g_chart, n, OBJPROP_TEXT, txt);
    ObjectSetInteger(g_chart, n, OBJPROP_COLOR, c);
    ObjectSetInteger(g_chart, n, OBJPROP_FONTSIZE, fs);
    ObjectSetInteger(g_chart, n, OBJPROP_CORNER, CORNER_RIGHT_UPPER);
-   ObjectSetInteger(g_chart, n, OBJPROP_ALIGN, ALIGN_RIGHT);
+   ObjectSetInteger(g_chart, n, OBJPROP_ALIGN, ALIGN_LEFT);
    ObjectSetInteger(g_chart, n, OBJPROP_HIDDEN, true);
    ObjectSetInteger(g_chart, n, OBJPROP_BACK, false);
    ObjectSetInteger(g_chart, n, OBJPROP_SELECTABLE, false);
