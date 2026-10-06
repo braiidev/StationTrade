@@ -1,12 +1,16 @@
 # TODO
 
 ## Doing
-- v0.3-7 feat: vista previa de arrastre de Entry en modo Live (flag drag_en; al soltar
-  se re-ancla al precio), hoy se re-ancla mientras se arrastra
+- Sin tarea en curso (v0.3 cerrado)
 
 ## Next
-- v0.3-6 feat: persistir overrides de SL/TP (precios absolutos) entre sesiones de MT5
-- v0.3-7 feat: vista previa de arrastre de Entry en modo Live (flag drag_en; al soltar
-  se re-ancla al precio), hoy se re-ancla mientras se arrastra
-- Persistir overrides (SL/TP arrastrados a un precio) entre sesiones de MT5
-- Vista previa de arrastre de Entry en modo Live (hoy se re-ancla al precio)
+- (vacío)
+
+## Hecho (v0.3)
+- Right-align de labels EN/SL/TP debajo de cada linea, legibles y ocultos fuera de rango
+- Recalcular labels al redimensionar/scroll (CHART_CHANGE fuerza Draw)
+- Truncar avisos al ancho del panel
+- Resetear overrides SL/TP al editar campos o cambiar de bloque
+- Convertir los $ a la moneda de la cuenta (con aviso si no hay par)
+- Persistir overrides de SL/TP entre sesiones
+- Vista previa de arrastre de Entry en Live

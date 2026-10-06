@@ -109,6 +109,7 @@ struct State {
    string warn;
    bool   sync;
    bool   dirty;
+   bool   drag_en;
    double last_bid;
 } g;
 
@@ -576,7 +577,7 @@ void TickUpdate()
    bool bid_changed = (bid != g.last_bid);
    g.last_bid = bid;
 
-   if(g.live) g.en = g.buy ? ask : bid;
+   if(g.live && !g.drag_en) g.en = g.buy ? ask : bid;
 
    Calc();
    bool need = g.dirty || (g.live && bid_changed);
@@ -734,7 +735,7 @@ void HandleDrag(string obj)
 {
    if(!g.power) return;
    if(obj == O_EN) {
-      if(g.live) return;
+      g.drag_en = true;
       double new_en = ObjectGetDouble(g_chart, O_EN, OBJPROP_PRICE, 0);
       if(new_en <= 0) return;
       double delta = new_en - g.en;
@@ -814,6 +815,7 @@ void ResetForSymbol()
    g.tp = 0;
    g.sl_ovr = 0;
    g.tp_ovr = 0;
+   g.drag_en = false;
    CreatePanel();
    SetCollapse();
    if(g.power) CreateLines();
@@ -853,6 +855,7 @@ int OnInit()
    g.warn     = "";
    g.sync     = true;
    g.dirty    = true;
+   g.drag_en  = false;
    g.last_bid = 0;
 
    DelAll();
@@ -895,6 +898,15 @@ void OnChartEvent(const int id, const long &lparam, const double &dparam, const 
       }
       else if(!g.collapse) {
          RefreshInfo();
+      }
+      return;
+   }
+   if(id == CHARTEVENT_OBJECT_END) {
+      if(sparam == O_EN) {
+         g.drag_en = false;
+         g.sync = true;
+         g.dirty = true;
+         TickUpdate();
       }
       return;
    }
