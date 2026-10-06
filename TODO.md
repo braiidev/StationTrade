@@ -1,13 +1,10 @@
 # TODO
 
 ## Doing
-- v0.3-3 fix: truncar g.warn al ancho del panel (R6 no debe desbordar el contenedor)
+- v0.3-4 fix: resetear overrides de SL/TP (sl_ovr/tp_ovr) al editar pips/riesgo/lote/%/$,
+  y al cambiar de bloque Lote/Riesgo (consistencia entre bloques)
 
 ## Next
-- v0.3-4 fix: resetear overrides de SL/TP (sl_ovr/tp_ovr) al editar pips/riesgo/lote/%/$,
-  y al cambiar de bloque Lote/Riesgo (consistencia entre bloques)
-- v0.3-4 fix: resetear overrides de SL/TP (sl_ovr/tp_ovr) al editar pips/riesgo/lote/%/$,
-  y al cambiar de bloque Lote/Riesgo (consistencia entre bloques)
 - v0.3-5 fix: convertir la moneda del simbolo a la de la cuenta en los importes $
   (helper RateToAccount); si no hay par de cotizacion, aviso en warn
 - v0.3-6 feat: persistir overrides de SL/TP (precios absolutos) entre sesiones de MT5

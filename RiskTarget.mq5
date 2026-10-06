@@ -83,6 +83,7 @@ input double InpTpMult     = 2.0;
 #define C_WARN  clrOrangeRed
 #define C_WH    clrWhite
 #define AX_PAD  72
+#define WARN_MAX 56
 
 struct State {
    bool   power;
@@ -623,7 +624,11 @@ void SetHighlight()
 
 void RefreshInfo()
 {
-   Lbl(I3, g.warn == "" ? " " : g.warn, C00, R6 + 1, C_WARN, 8);
+   string w = g.warn;
+   int L = StringLen(w);
+   if(L > WARN_MAX)
+      w = StringSubstr(w, 0, WARN_MAX - 3) + "...";
+   Lbl(I3, w == "" ? " " : w, C00, R6 + 1, C_WARN, 8);
    SetHighlight();
 }
 
