@@ -680,9 +680,9 @@ bool HandleButton(string obj)
       g.sync = true;
       return true;
    }
-   if(obj == O_BA) { g.block = BLOCK_LOT; g.sync = true; return true; }
+   if(obj == O_BA) { g.block = BLOCK_LOT; g.sl_ovr = 0; g.sync = true; return true; }
    if(obj == O_BB) { g.block = BLOCK_SL; g.sl_ovr = 0; g.sync = true; return true; }
-   if(obj == O_BC) { g.block = BLOCK_RISK; g.sync = true; return true; }
+   if(obj == O_BC) { g.block = BLOCK_RISK; g.sl_ovr = 0; g.sync = true; return true; }
    if(obj == O_LIV) { g.live = true; g.sync = true; return true; }
    if(obj == O_FIX) { g.live = false; g.sync = true; return true; }
    if(obj == O_BUY && !g.buy) {
@@ -753,9 +753,11 @@ void HandleEdit(string obj)
    if(obj == E_SLCT) {
       g.risk_pct = val;
       g.risk_src = 0;
+      g.sl_ovr = 0;
    } else if(obj == E_SLUS) {
       g.risk_usd = val;
       g.risk_src = 1;
+      g.sl_ovr = 0;
    } else if(obj == E_SLPP) {
       g.sl_ovr = 0;
       g.sl_pip = val;
@@ -774,6 +776,7 @@ void HandleEdit(string obj)
       g.tp_ovr = 0;
    } else if(obj == E_LOT) {
       g.lot = StepL(val);
+      g.sl_ovr = 0;
    }
    g.sync = true;
    g.dirty = true;
