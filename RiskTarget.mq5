@@ -880,8 +880,10 @@ void OnChartEvent(const int id, const long &lparam, const double &dparam, const 
       return;
    }
    if(id == CHARTEVENT_CHART_CHANGE) {
-      if(g_sym != _Symbol) { ResetForSymbol(); g.sync = true; TickUpdate(); }
-      else if(!g.collapse) { RefreshInfo(); }
+      if(g_sym != _Symbol) { ResetForSymbol(); g.sync = true; }
+      g.dirty = true;
+      g.sync = true;
+      TickUpdate();
       return;
    }
 }
