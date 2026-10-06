@@ -82,6 +82,7 @@ input double InpTpMult     = 2.0;
 #define C_TP    clrLimeGreen
 #define C_WARN  clrOrangeRed
 #define C_WH    clrWhite
+#define AX_PAD  72
 
 struct State {
    bool   power;
@@ -217,14 +218,14 @@ void Lbl(string n, string txt, int x, int y, color c, int fs=9)
    ObjectSetString(g_chart, n, OBJPROP_FONT, "Consolas");
 }
 
-void LblChart(string n, string txt, int x, int y, color c, int fs=8)
+void LblR(string n, string txt, int pad, int y, color c, int fs=8)
 {
-   ObjectSetInteger(g_chart, n, OBJPROP_XDISTANCE, x);
+   ObjectSetInteger(g_chart, n, OBJPROP_XDISTANCE, pad);
    ObjectSetInteger(g_chart, n, OBJPROP_YDISTANCE, y);
    ObjectSetString(g_chart, n, OBJPROP_TEXT, txt);
    ObjectSetInteger(g_chart, n, OBJPROP_COLOR, c);
    ObjectSetInteger(g_chart, n, OBJPROP_FONTSIZE, fs);
-   ObjectSetInteger(g_chart, n, OBJPROP_CORNER, CORNER_LEFT_UPPER);
+   ObjectSetInteger(g_chart, n, OBJPROP_CORNER, CORNER_RIGHT_UPPER);
    ObjectSetInteger(g_chart, n, OBJPROP_BACK, false);
    ObjectSetInteger(g_chart, n, OBJPROP_SELECTABLE, false);
    ObjectSetInteger(g_chart, n, OBJPROP_ZORDER, 99999);
@@ -416,11 +417,11 @@ void CreateLines()
    HLine(O_SL, g.sl, C_SL, STYLE_DASH, 2, "Stop Loss");
    HLine(O_TP, g.tp, C_TP, STYLE_DASH, 2, "Take Profit");
    ObjectCreate(g_chart, O_TE, OBJ_LABEL, 0, 0, 0);
-   LblChart(O_TE, " ", 4, 0, C_ENTRY, 8);
+   LblR(O_TE, " ", AX_PAD, 0, C_ENTRY, 8);
    ObjectCreate(g_chart, O_TSL, OBJ_LABEL, 0, 0, 0);
-   LblChart(O_TSL, " ", 4, 0, C_SL, 8);
+   LblR(O_TSL, " ", AX_PAD, 0, C_SL, 8);
    ObjectCreate(g_chart, O_TTP, OBJ_LABEL, 0, 0, 0);
-   LblChart(O_TTP, " ", 4, 0, C_TP, 8);
+   LblR(O_TTP, " ", AX_PAD, 0, C_TP, 8);
 }
 
 void DelLines()
@@ -529,15 +530,19 @@ void Draw()
    HLine(O_SL, g.sl, C_SL, STYLE_DASH, 2, "Stop Loss");
    HLine(O_TP, g.tp, C_TP, STYLE_DASH, 2, "Take Profit");
 
+   int c_h = (int)ChartGetInteger(g_chart, CHART_HEIGHT_IN_PIXELS, 0);
    string en_txt = StringFormat("EN %s %s", DoubleToString(g.en, g_digits), g.buy ? "B" : "S");
-   LblChart(O_TE, en_txt, 4, PriceToY(g.en) - 4, C_ENTRY, 8);
+   int ye = PriceToY(g.en);
+   LblR(O_TE, (ye >= 0 && ye + 12 < c_h) ? en_txt : " ", AX_PAD, ye + 3, C_ENTRY, 8);
    if(g.sl > 0) {
       string sl_txt = StringFormat("%.1fp|$%.2f|%.2fL", g.sl_pip, g.risk_usd, g.lot);
-      LblChart(O_TSL, sl_txt, 4, PriceToY(g.sl) - 4, C_SL, 8);
+      int ys = PriceToY(g.sl);
+      LblR(O_TSL, (ys >= 0 && ys + 12 < c_h) ? sl_txt : " ", AX_PAD, ys + 3, C_SL, 8);
    }
    if(g.tp > 0) {
       string tp_txt = StringFormat("%.1fp|$%.2f|%.2fL", g.tp_pip, g.reward, g.lot);
-      LblChart(O_TTP, tp_txt, 4, PriceToY(g.tp) - 4, C_TP, 8);
+      int yt = PriceToY(g.tp);
+      LblR(O_TTP, (yt >= 0 && yt + 12 < c_h) ? tp_txt : " ", AX_PAD, yt + 3, C_TP, 8);
    }
    ChartRedraw(g_chart);
 }
