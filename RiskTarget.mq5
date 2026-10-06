@@ -12,11 +12,10 @@
 
 input group "--- RiskTarget Panel ---"
 input int    InpX          = 10;
-input int    InpY          = 120;
+input int    InpY          = 100;
 input double InpRiskPct    = 1.0;
-input double InpSlPips     = 50.0;
+input double InpSlPips     = 500.0;
 input double InpTpMult     = 2.0;
-input double InpSlMinPips  = 50.0;
 
 #define PREFIX "RT_"
 #define SETTINGS_FILE "RiskTarget_settings.txt"
@@ -36,9 +35,7 @@ input double InpSlMinPips  = 50.0;
 #define O_LTP  PREFIX "LTP"
 #define O_LLT  PREFIX "LLT"
 #define O_LR   PREFIX "LR"
-#define O_RV   PREFIX "RV"
-#define I1     PREFIX "I1"
-#define I2     PREFIX "I2"
+
 #define I3     PREFIX "I3"
 
 #define E_SLCT PREFIX "SL%"
@@ -48,6 +45,7 @@ input double InpSlMinPips  = 50.0;
 #define E_TPUS PREFIX "TP$"
 #define E_TPPP PREFIX "TPP"
 #define E_LOT  PREFIX "LOT"
+#define E_R    PREFIX "R"
 
 //--- Chart lines
 #define O_EN   PREFIX "EN"
@@ -72,9 +70,8 @@ input double InpSlMinPips  = 50.0;
 #define R4   97
 #define R5   119
 #define R6   141
-#define R7   163
 #define PW   300
-#define PH   186
+#define PH   168
 #define BH   18
 
 #define C_BG    C'47,47,47'
@@ -101,7 +98,6 @@ struct State {
    double r;
    double tp_ovr;
    double lot;
-   double min_pips;
    double en;
    double sl;
    double tp;
@@ -130,7 +126,7 @@ int    g_py[];
 //==================================================
 double PipSize()
 {
-   return (g_digits == 5 || g_digits == 3) ? 10.0 * g_point : g_point;
+   return g_point;
 }
 
 double PipsOf(double dist)
@@ -190,8 +186,8 @@ int PriceToY(double price)
 //==================================================
 void Btn(string n, string txt, int x, int y, int w, int h, color c)
 {
-   ObjectSetInteger(g_chart, n, OBJPROP_XDISTANCE, x);
-   ObjectSetInteger(g_chart, n, OBJPROP_YDISTANCE, y);
+   ObjectSetInteger(g_chart, n, OBJPROP_XDISTANCE, InpX + x);
+   ObjectSetInteger(g_chart, n, OBJPROP_YDISTANCE, InpY + y);
    ObjectSetInteger(g_chart, n, OBJPROP_XSIZE, w);
    ObjectSetInteger(g_chart, n, OBJPROP_YSIZE, h);
    ObjectSetString(g_chart, n, OBJPROP_TEXT, txt);
@@ -209,6 +205,20 @@ void Btn(string n, string txt, int x, int y, int w, int h, color c)
 
 void Lbl(string n, string txt, int x, int y, color c, int fs=9)
 {
+   ObjectSetInteger(g_chart, n, OBJPROP_XDISTANCE, InpX + x);
+   ObjectSetInteger(g_chart, n, OBJPROP_YDISTANCE, InpY + y);
+   ObjectSetString(g_chart, n, OBJPROP_TEXT, txt);
+   ObjectSetInteger(g_chart, n, OBJPROP_COLOR, c);
+   ObjectSetInteger(g_chart, n, OBJPROP_FONTSIZE, fs);
+   ObjectSetInteger(g_chart, n, OBJPROP_CORNER, CORNER_LEFT_UPPER);
+   ObjectSetInteger(g_chart, n, OBJPROP_BACK, false);
+   ObjectSetInteger(g_chart, n, OBJPROP_SELECTABLE, false);
+   ObjectSetInteger(g_chart, n, OBJPROP_ZORDER, 99999);
+   ObjectSetString(g_chart, n, OBJPROP_FONT, "Consolas");
+}
+
+void LblChart(string n, string txt, int x, int y, color c, int fs=8)
+{
    ObjectSetInteger(g_chart, n, OBJPROP_XDISTANCE, x);
    ObjectSetInteger(g_chart, n, OBJPROP_YDISTANCE, y);
    ObjectSetString(g_chart, n, OBJPROP_TEXT, txt);
@@ -223,8 +233,8 @@ void Lbl(string n, string txt, int x, int y, color c, int fs=9)
 
 void Edit(string n, string txt, int x, int y, int w, int h)
 {
-   ObjectSetInteger(g_chart, n, OBJPROP_XDISTANCE, x);
-   ObjectSetInteger(g_chart, n, OBJPROP_YDISTANCE, y);
+   ObjectSetInteger(g_chart, n, OBJPROP_XDISTANCE, InpX + x);
+   ObjectSetInteger(g_chart, n, OBJPROP_YDISTANCE, InpY + y);
    ObjectSetInteger(g_chart, n, OBJPROP_XSIZE, w);
    ObjectSetInteger(g_chart, n, OBJPROP_YSIZE, h);
    ObjectSetString(g_chart, n, OBJPROP_TEXT, txt);
@@ -291,6 +301,7 @@ void CreatePanel()
    ObjectSetInteger(g_chart, O_BG, OBJPROP_XSIZE, PW);
    ObjectSetInteger(g_chart, O_BG, OBJPROP_YSIZE, PH);
    ObjectSetInteger(g_chart, O_BG, OBJPROP_BGCOLOR, C_BG);
+   ObjectSetString(g_chart, O_BG, OBJPROP_TEXT, " ");
    ObjectSetInteger(g_chart, O_BG, OBJPROP_BORDER_COLOR, C'100,100,100');
    ObjectSetInteger(g_chart, O_BG, OBJPROP_BORDER_TYPE, BORDER_RAISED);
    ObjectSetInteger(g_chart, O_BG, OBJPROP_BACK, false);
@@ -298,15 +309,20 @@ void CreatePanel()
    ObjectSetInteger(g_chart, O_BG, OBJPROP_CORNER, CORNER_LEFT_UPPER);
 
    ObjectCreate(g_chart, O_ACT, OBJ_BUTTON, 0, 0, 0);
-   Btn(O_ACT, "Act", C00, R0, 36, BH, g.power ? C_ON : C_OFF);
+   Btn(O_ACT, g.power ? "On" : "Off", C00, R0, 36, BH, g.power ? C_ON : C_OFF);
+   ObjectSetString(g_chart, O_ACT, OBJPROP_TOOLTIP, "Dibuja/oculta las lineas Entry/SL/TP");
    ObjectCreate(g_chart, O_BA, OBJ_BUTTON, 0, 0, 0);
-   Btn(O_BA, "A", C00 + 40, R0, 24, BH, g.block == BLOCK_LOT ? C_ON : C_OFF);
+   Btn(O_BA, "Lote", C00 + 40, R0, 36, BH, g.block == BLOCK_LOT ? C_ON : C_OFF);
+   ObjectSetString(g_chart, O_BA, OBJPROP_TOOLTIP, "Calcula el lote (riesgo + distancia fijos)");
    ObjectCreate(g_chart, O_BB, OBJ_BUTTON, 0, 0, 0);
-   Btn(O_BB, "B", C00 + 68, R0, 24, BH, g.block == BLOCK_SL ? C_ON : C_OFF);
+   Btn(O_BB, "SL", C00 + 84, R0, 26, BH, g.block == BLOCK_SL ? C_ON : C_OFF);
+   ObjectSetString(g_chart, O_BB, OBJPROP_TOOLTIP, "Posiciona el SL (riesgo + lote fijos)");
    ObjectCreate(g_chart, O_BC, OBJ_BUTTON, 0, 0, 0);
-   Btn(O_BC, "C", C00 + 96, R0, 24, BH, g.block == BLOCK_RISK ? C_ON : C_OFF);
+   Btn(O_BC, "Riesgo", C00 + 116, R0, 42, BH, g.block == BLOCK_RISK ? C_ON : C_OFF);
+   ObjectSetString(g_chart, O_BC, OBJPROP_TOOLTIP, "Mide el $ arriesgado (lote + distancia fijos)");
    ObjectCreate(g_chart, O_CL, OBJ_BUTTON, 0, 0, 0);
    Btn(O_CL, "-", PW - 28, R0, 24, BH, C_OFF);
+   ObjectSetString(g_chart, O_CL, OBJPROP_TOOLTIP, "Colapsar/expandir panel");
 
    ObjectCreate(g_chart, O_LIV, OBJ_BUTTON, 0, 0, 0);
    Btn(O_LIV, "Live", C00, R1, 38, BH, g.live ? C_ON : C_OFF);
@@ -317,72 +333,67 @@ void CreatePanel()
    ObjectCreate(g_chart, O_SEL, OBJ_BUTTON, 0, 0, 0);
    Btn(O_SEL, "Sell", C01 + 88, R1, 40, BH, g.buy ? C_OFF : C_ON);
 
+   ObjectCreate(g_chart, O_LLT, OBJ_LABEL, 0, 0, 0);
+   Lbl(O_LLT, "Lote", C00, R3 + 3, C_WH);
+   ObjectCreate(g_chart, E_LOT, OBJ_EDIT, 0, 0, 0);
+   Edit(E_LOT, "0.00", C01, R3, 80, BH);
+   ObjectSetString(g_chart, E_LOT, OBJPROP_TOOLTIP, "Lote (se calcula en bloque Lote)");
+   ObjectCreate(g_chart, O_LR, OBJ_LABEL, 0, 0, 0);
+   Lbl(O_LR, "R", C01 + 86, R3 + 3, C_WH);
+   ObjectCreate(g_chart, E_R, OBJ_EDIT, 0, 0, 0);
+   Edit(E_R, DoubleToString(g.r, 1), C01 + 100, R3, 40, BH);
+   ObjectSetString(g_chart, E_R, OBJPROP_TOOLTIP, "Multiplo R = TP/SL (escala el TP, el SL no cambia)");
+
    ObjectCreate(g_chart, O_LSL, OBJ_LABEL, 0, 0, 0);
-   Lbl(O_LSL, "SL", C00, R2 + 3, C_WH);
+   Lbl(O_LSL, "SL", C00, R4 + 3, C_WH);
    ObjectCreate(g_chart, E_SLCT, OBJ_EDIT, 0, 0, 0);
-   Edit(E_SLCT, DoubleToString(g.risk_pct, 1), C01, R2, 48, BH);
+   Edit(E_SLCT, DoubleToString(g.risk_pct, 1), C01, R4, 48, BH);
    ObjectSetString(g_chart, E_SLCT, OBJPROP_TOOLTIP, "Riesgo SL en % del balance");
    ObjectCreate(g_chart, E_SLUS, OBJ_EDIT, 0, 0, 0);
-   Edit(E_SLUS, DoubleToString(g.risk_usd, 0), C02, R2, 56, BH);
+   Edit(E_SLUS, DoubleToString(g.risk_usd, 0), C02, R4, 56, BH);
    ObjectSetString(g_chart, E_SLUS, OBJPROP_TOOLTIP, "Riesgo SL en $ de la cuenta");
    ObjectCreate(g_chart, E_SLPP, OBJ_EDIT, 0, 0, 0);
-   Edit(E_SLPP, DoubleToString(g.sl_pip, 1), C03, R2, 58, BH);
-   ObjectSetString(g_chart, E_SLPP, OBJPROP_TOOLTIP, "Distancia SL en pips (min fijado)");
+   Edit(E_SLPP, DoubleToString(g.sl_pip, 0), C03, R4, 58, BH);
+   ObjectSetString(g_chart, E_SLPP, OBJPROP_TOOLTIP, "Distancia SL en puntos (se calcula en bloque SL)");
 
    ObjectCreate(g_chart, O_LTP, OBJ_LABEL, 0, 0, 0);
-   Lbl(O_LTP, "TP", C00, R3 + 3, C_WH);
+   Lbl(O_LTP, "TP", C00, R5 + 3, C_WH);
    ObjectCreate(g_chart, E_TPCT, OBJ_EDIT, 0, 0, 0);
-   Edit(E_TPCT, DoubleToString(g.tp_pct, 1), C01, R3, 48, BH);
+   Edit(E_TPCT, DoubleToString(g.tp_pct, 1), C01, R5, 48, BH);
    ObjectSetString(g_chart, E_TPCT, OBJPROP_TOOLTIP, "Objetivo en % del balance");
    ObjectCreate(g_chart, E_TPUS, OBJ_EDIT, 0, 0, 0);
-   Edit(E_TPUS, DoubleToString(g.reward, 0), C02, R3, 56, BH);
+   Edit(E_TPUS, DoubleToString(g.reward, 0), C02, R5, 56, BH);
    ObjectSetString(g_chart, E_TPUS, OBJPROP_TOOLTIP, "Objetivo en $ de la cuenta");
    ObjectCreate(g_chart, E_TPPP, OBJ_EDIT, 0, 0, 0);
-   Edit(E_TPPP, DoubleToString(g.tp_pip, 1), C03, R3, 58, BH);
-   ObjectSetString(g_chart, E_TPPP, OBJPROP_TOOLTIP, "Distancia TP en pips");
+   Edit(E_TPPP, DoubleToString(g.tp_pip, 0), C03, R5, 58, BH);
+   ObjectSetString(g_chart, E_TPPP, OBJPROP_TOOLTIP, "Distancia TP en puntos (= R x SL)");
 
-   ObjectCreate(g_chart, O_LLT, OBJ_LABEL, 0, 0, 0);
-   Lbl(O_LLT, "Lote", C00, R4 + 3, C_WH);
-   ObjectCreate(g_chart, E_LOT, OBJ_EDIT, 0, 0, 0);
-   Edit(E_LOT, "0.00", C01, R4, 72, BH);
-   ObjectSetString(g_chart, E_LOT, OBJPROP_TOOLTIP, "Lote (en B/C es input; en A se calcula)");
-   ObjectCreate(g_chart, O_LR, OBJ_LABEL, 0, 0, 0);
-   Lbl(O_LR, "R", C01 + 80, R4 + 3, C_WH);
-   ObjectCreate(g_chart, O_RV, OBJ_LABEL, 0, 0, 0);
-   Lbl(O_RV, "2.0", C01 + 100, R4 + 3, C_ON);
-
-   ObjectCreate(g_chart, I1, OBJ_LABEL, 0, 0, 0);
-   Lbl(I1, "", C00, R5 + 1, C_WH, 8);
-   ObjectCreate(g_chart, I2, OBJ_LABEL, 0, 0, 0);
-   Lbl(I2, "", C00, R6 + 1, C_WH, 8);
    ObjectCreate(g_chart, I3, OBJ_LABEL, 0, 0, 0);
-   Lbl(I3, "", C00, R7 + 1, C_WH, 8);
+   Lbl(I3, " ", C00, R6 + 1, C_WARN, 8);
 
    PushItem(O_BG, 0, 0);
    PushItem(O_ACT, C00, R0);
    PushItem(O_BA, C00 + 40, R0);
-   PushItem(O_BB, C00 + 68, R0);
-   PushItem(O_BC, C00 + 96, R0);
+   PushItem(O_BB, C00 + 84, R0);
+   PushItem(O_BC, C00 + 116, R0);
    PushItem(O_CL, PW - 28, R0);
    PushItem(O_LIV, C00, R1);
    PushItem(O_FIX, C00 + 42, R1);
    PushItem(O_BUY, C00 + 88, R1);
    PushItem(O_SEL, C01 + 88, R1);
-   PushItem(O_LSL, C00, R2 + 3);
-   PushItem(E_SLCT, C01, R2);
-   PushItem(E_SLUS, C02, R2);
-   PushItem(E_SLPP, C03, R2);
-   PushItem(O_LTP, C00, R3 + 3);
-   PushItem(E_TPCT, C01, R3);
-   PushItem(E_TPUS, C02, R3);
-   PushItem(E_TPPP, C03, R3);
-   PushItem(O_LLT, C00, R4 + 3);
-   PushItem(E_LOT, C01, R4);
-   PushItem(O_LR, C01 + 80, R4 + 3);
-   PushItem(O_RV, C01 + 100, R4 + 3);
-   PushItem(I1, C00, R5 + 1);
-   PushItem(I2, C00, R6 + 1);
-   PushItem(I3, C00, R7 + 1);
+   PushItem(O_LLT, C00, R3 + 3);
+   PushItem(E_LOT, C01, R3);
+   PushItem(O_LR, C01 + 86, R3 + 3);
+   PushItem(E_R, C01 + 100, R3);
+   PushItem(O_LSL, C00, R4 + 3);
+   PushItem(E_SLCT, C01, R4);
+   PushItem(E_SLUS, C02, R4);
+   PushItem(E_SLPP, C03, R4);
+   PushItem(O_LTP, C00, R5 + 3);
+   PushItem(E_TPCT, C01, R5);
+   PushItem(E_TPUS, C02, R5);
+   PushItem(E_TPPP, C03, R5);
+   PushItem(I3, C00, R6 + 1);
 }
 
 void SetCollapse()
@@ -393,7 +404,10 @@ void SetCollapse()
       ObjectSetInteger(g_chart, g_pn[i], OBJPROP_XDISTANCE, show ? g_px[i] : -1000);
       ObjectSetInteger(g_chart, g_pn[i], OBJPROP_YDISTANCE, show ? g_py[i] : -1000);
    }
-   Btn(O_CL, g.collapse ? "+" : "-", show ? PW - 28 : 0, show ? R0 : 0, 24, BH, C_OFF);
+   if(show)
+      Btn(O_CL, "-", PW - 28, R0, 24, BH, C_OFF);
+   else
+      Btn(O_CL, "+", 0, 0, 24, BH, C_ON);
 }
 
 void CreateLines()
@@ -402,11 +416,11 @@ void CreateLines()
    HLine(O_SL, g.sl, C_SL, STYLE_DASH, 2, "Stop Loss");
    HLine(O_TP, g.tp, C_TP, STYLE_DASH, 2, "Take Profit");
    ObjectCreate(g_chart, O_TE, OBJ_LABEL, 0, 0, 0);
-   Lbl(O_TE, "", 0, 0, C_ENTRY, 8);
+   LblChart(O_TE, " ", 4, 0, C_ENTRY, 8);
    ObjectCreate(g_chart, O_TSL, OBJ_LABEL, 0, 0, 0);
-   Lbl(O_TSL, "", 0, 0, C_SL, 8);
+   LblChart(O_TSL, " ", 4, 0, C_SL, 8);
    ObjectCreate(g_chart, O_TTP, OBJ_LABEL, 0, 0, 0);
-   Lbl(O_TTP, "", 0, 0, C_TP, 8);
+   LblChart(O_TTP, " ", 4, 0, C_TP, 8);
 }
 
 void DelLines()
@@ -417,12 +431,7 @@ void DelLines()
 
 void DelAll()
 {
-   int total = ObjectsTotal(0);
-   for(int i = total - 1; i >= 0; i--) {
-      string name = ObjectName(0, i);
-      if(StringFind(name, PREFIX) == 0)
-         ObjectDelete(0, name);
-   }
+   ObjectsDeleteAll(0, PREFIX, -1, -1);
 }
 
 //==================================================
@@ -430,30 +439,24 @@ void DelAll()
 //==================================================
 void Calc()
 {
-   if(g.en <= 0 || g.min_pips <= 0) return;
+   if(g.en <= 0) return;
 
    double bal = AccountInfoDouble(ACCOUNT_BALANCE);
    g_tick_val = SymbolInfoDouble(g_sym, SYMBOL_TRADE_TICK_VALUE);
    g_tick_sz  = SymbolInfoDouble(g_sym, SYMBOL_TRADE_TICK_SIZE);
 
-   double min_dist = PipsPrice(g.min_pips);
-   double risk = 0;
-
    //--- Determina la distancia efectiva del SL
    double dist_sl = 0;
-   if(g.sl_pip < g.min_pips) g.sl_pip = g.min_pips;
-   double nominal = PipsPrice(g.sl_pip);
+   double risk = 0;
    if(g.block == BLOCK_SL) {
       risk = (g.risk_src == 0) ? bal * g.risk_pct / 100.0 : g.risk_usd;
       dist_sl = DistForRisk(risk, g.lot);
-      if(dist_sl < min_dist) dist_sl = min_dist;
    } else if(g.sl_ovr > 0) {
       dist_sl = MathAbs(g.en - g.sl_ovr);
-      if(dist_sl < min_dist) { dist_sl = min_dist; g.sl_ovr = 0; }
    } else {
-      dist_sl = nominal;
-      if(dist_sl < min_dist) dist_sl = min_dist;
+      dist_sl = PipsPrice(g.sl_pip);
    }
+   if(dist_sl < g_point) dist_sl = g_point;
    g.sl_dist = dist_sl;
 
    //--- Resolucion por bloque
@@ -502,11 +505,17 @@ void Calc()
    //--- Advertencias
    double mn = SymbolInfoDouble(g_sym, SYMBOL_VOLUME_MIN);
    double mx = SymbolInfoDouble(g_sym, SYMBOL_VOLUME_MAX);
+   double stops   = SymbolInfoInteger(g_sym, SYMBOL_TRADE_STOPS_LEVEL) * g_point;
+   double spread  = SymbolInfoDouble(g_sym, SYMBOL_ASK) - SymbolInfoDouble(g_sym, SYMBOL_BID);
+   double floor_sl = (stops > spread) ? stops : spread;
    g.warn = "";
+   if(floor_sl > 0 && dist_sl < floor_sl)
+      g.warn = StringFormat("SL %dpt bajo el minimo del broker (spread/slippage)",
+                            (int)MathRound(PipsOf(dist_sl)));
    if(g.lot <= 0)
-      g.warn = "Lote 0: ajusta riesgo/distancia/lote";
+      g.warn = (g.warn == "" ? "" : g.warn + "  |  ") + "Lote 0: ajusta riesgo/distancia/lote";
    else if(g.lot < mn || g.lot > mx)
-      g.warn = StringFormat("Lote %.2f fuera [%.2f..%.2f]", g.lot, mn, mx);
+      g.warn = (g.warn == "" ? "" : g.warn + "  |  ") + StringFormat("Lote %.2f fuera [%.2f..%.2f]", g.lot, mn, mx);
    if(g.tp_pip < g.sl_pip)
       g.warn = (g.warn == "" ? "" : g.warn + "  |  ") + "TP < SL en pips";
 }
@@ -520,16 +529,15 @@ void Draw()
    HLine(O_SL, g.sl, C_SL, STYLE_DASH, 2, "Stop Loss");
    HLine(O_TP, g.tp, C_TP, STYLE_DASH, 2, "Take Profit");
 
-   int cw = (int)ChartGetInteger(g_chart, CHART_WIDTH_IN_PIXELS);
    string en_txt = StringFormat("EN %s %s", DoubleToString(g.en, g_digits), g.buy ? "B" : "S");
-   Lbl(O_TE, en_txt, cw - 170, PriceToY(g.en) - 4, C_ENTRY, 8);
+   LblChart(O_TE, en_txt, 4, PriceToY(g.en) - 4, C_ENTRY, 8);
    if(g.sl > 0) {
-      string sl_txt = StringFormat("%.1fp|$%.2f|%.2f%%", g.sl_pip, g.risk_usd, g.risk_pct);
-      Lbl(O_TSL, sl_txt, cw - 130, PriceToY(g.sl) - 4, C_SL, 8);
+      string sl_txt = StringFormat("%.1fp|$%.2f|%.2fL", g.sl_pip, g.risk_usd, g.lot);
+      LblChart(O_TSL, sl_txt, 4, PriceToY(g.sl) - 4, C_SL, 8);
    }
    if(g.tp > 0) {
-      string tp_txt = StringFormat("%.1fp|$%.2f|%.1fR", g.tp_pip, g.reward, g.r);
-      Lbl(O_TTP, tp_txt, cw - 130, PriceToY(g.tp) - 4, C_TP, 8);
+      string tp_txt = StringFormat("%.1fp|$%.2f|%.2fL", g.tp_pip, g.reward, g.lot);
+      LblChart(O_TTP, tp_txt, 4, PriceToY(g.tp) - 4, C_TP, 8);
    }
    ChartRedraw(g_chart);
 }
@@ -565,34 +573,53 @@ void RefreshEdits()
 {
    ObjectSetString(g_chart, E_SLCT, OBJPROP_TEXT, DoubleToString(g.risk_pct, 1));
    ObjectSetString(g_chart, E_SLUS, OBJPROP_TEXT, DoubleToString(g.risk_usd, 0));
-   ObjectSetString(g_chart, E_SLPP, OBJPROP_TEXT, DoubleToString(g.sl_pip, 1));
+   ObjectSetString(g_chart, E_SLPP, OBJPROP_TEXT, DoubleToString(g.sl_pip, 0));
    ObjectSetString(g_chart, E_TPCT, OBJPROP_TEXT, DoubleToString(g.tp_pct, 1));
    ObjectSetString(g_chart, E_TPUS, OBJPROP_TEXT, DoubleToString(g.reward, 0));
-   ObjectSetString(g_chart, E_TPPP, OBJPROP_TEXT, DoubleToString(g.tp_pip, 1));
+   ObjectSetString(g_chart, E_TPPP, OBJPROP_TEXT, DoubleToString(g.tp_pip, 0));
    ObjectSetString(g_chart, E_LOT, OBJPROP_TEXT, DoubleToString(g.lot, 2));
+   ObjectSetString(g_chart, E_R, OBJPROP_TEXT, DoubleToString(g.r, 1));
 }
 
 void RefreshButtons()
 {
-   Btn(O_ACT, "Act", C00, R0, 36, BH, g.power ? C_ON : C_OFF);
-   Btn(O_BA, "A", C00 + 40, R0, 24, BH, g.block == BLOCK_LOT ? C_ON : C_OFF);
-   Btn(O_BB, "B", C00 + 68, R0, 24, BH, g.block == BLOCK_SL ? C_ON : C_OFF);
-   Btn(O_BC, "C", C00 + 96, R0, 24, BH, g.block == BLOCK_RISK ? C_ON : C_OFF);
+   Btn(O_ACT, g.power ? "On" : "Off", C00, R0, 36, BH, g.power ? C_ON : C_OFF);
+   Btn(O_BA, "Lote", C00 + 40, R0, 36, BH, g.block == BLOCK_LOT ? C_ON : C_OFF);
+   Btn(O_BB, "SL", C00 + 84, R0, 26, BH, g.block == BLOCK_SL ? C_ON : C_OFF);
+   Btn(O_BC, "Riesgo", C00 + 116, R0, 42, BH, g.block == BLOCK_RISK ? C_ON : C_OFF);
    Btn(O_LIV, "Live", C00, R1, 38, BH, g.live ? C_ON : C_OFF);
    Btn(O_FIX, "Fix", C00 + 42, R1, 38, BH, g.live ? C_OFF : C_ON);
    Btn(O_BUY, "Buy", C00 + 88, R1, 40, BH, g.buy ? C_ON : C_OFF);
    Btn(O_SEL, "Sell", C01 + 88, R1, 40, BH, g.buy ? C_OFF : C_ON);
 }
 
+void SetEditState(string n, bool locked, bool active)
+{
+   ObjectSetInteger(g_chart, n, OBJPROP_READONLY, locked);
+   ObjectSetInteger(g_chart, n, OBJPROP_BORDER_COLOR, active ? C_ON : C'80,80,80');
+   ObjectSetInteger(g_chart, n, OBJPROP_BGCOLOR, locked ? C'45,45,45' : clrBlack);
+}
+
+void SetHighlight()
+{
+   if(ObjectFind(g_chart, E_LOT) < 0) return;
+   bool lock_lot  = (g.block == BLOCK_LOT);
+   bool lock_sl   = (g.block == BLOCK_SL);
+   bool lock_risk = (g.block == BLOCK_RISK);
+   SetEditState(E_LOT,  lock_lot,  !lock_lot);
+   SetEditState(E_SLCT, lock_risk, !lock_risk);
+   SetEditState(E_SLUS, lock_risk, !lock_risk);
+   SetEditState(E_SLPP, lock_sl,   !lock_sl);
+   SetEditState(E_TPCT, false, true);
+   SetEditState(E_TPUS, false, true);
+   SetEditState(E_TPPP, false, true);
+   SetEditState(E_R,    false, true);
+}
+
 void RefreshInfo()
 {
-   Lbl(I1, StringFormat("Lote %.2f  |  R %.1f", g.lot, g.r), C00, R5 + 1, g.lot > 0 ? C_ON : C_WARN, 8);
-   Lbl(I2, StringFormat("SL %.1fp  |  $%.2f  |  %.2f%%", g.sl_pip, g.risk_usd, g.risk_pct), C00, R6 + 1, C_WH, 8);
-   if(g.warn != "")
-      Lbl(I3, g.warn, C00, R7 + 1, C_WARN, 8);
-   else
-      Lbl(I3, StringFormat("TP %.1fp  |  $%.2f  |  %.2f%%", g.tp_pip, g.reward, g.tp_pct), C00, R7 + 1, C_TP, 8);
-   Lbl(O_RV, DoubleToString(g.r, 1), C01 + 100, R4 + 3, C_ON);
+   Lbl(I3, g.warn == "" ? " " : g.warn, C00, R6 + 1, C_WARN, 8);
+   SetHighlight();
 }
 
 //==================================================
@@ -623,7 +650,7 @@ void LoadSettings()
    g.r        = FileReadNumber(handle);
    g.tp_pip   = FileReadNumber(handle);
    FileClose(handle);
-   if(g.sl_pip < g.min_pips) g.sl_pip = g.min_pips;
+   if(g.sl_pip <= 0) g.sl_pip = InpSlPips;
    if(g.risk_pct <= 0) g.risk_pct = InpRiskPct;
    if(g.r <= 0) g.r = InpTpMult;
 }
@@ -716,16 +743,12 @@ void HandleEdit(string obj)
    if(obj == E_SLCT) {
       g.risk_pct = val;
       g.risk_src = 0;
-      if(g.block == BLOCK_RISK) g.block = BLOCK_LOT;
    } else if(obj == E_SLUS) {
       g.risk_usd = val;
       g.risk_src = 1;
-      if(g.block == BLOCK_RISK) g.block = BLOCK_LOT;
    } else if(obj == E_SLPP) {
       g.sl_ovr = 0;
-      if(val < g.min_pips) val = g.min_pips;
       g.sl_pip = val;
-      if(g.block == BLOCK_SL) g.block = BLOCK_LOT;
    } else if(obj == E_TPCT) {
       double reward = bal * val / 100.0;
       if(g.risk_usd > 0) g.r = reward / g.risk_usd;
@@ -736,9 +759,11 @@ void HandleEdit(string obj)
    } else if(obj == E_TPPP) {
       if(g.sl_pip > 0) g.r = val / g.sl_pip;
       g.tp_ovr = 0;
+   } else if(obj == E_R) {
+      g.r = val;
+      g.tp_ovr = 0;
    } else if(obj == E_LOT) {
       g.lot = StepL(val);
-      if(g.block == BLOCK_LOT) g.block = BLOCK_RISK;
    }
    g.sync = true;
    g.dirty = true;
@@ -785,7 +810,6 @@ int OnInit()
    g.r        = InpTpMult;
    g.tp_ovr   = 0;
    g.lot      = 0;
-   g.min_pips = InpSlMinPips;
    g.en       = 0;
    g.sl       = 0;
    g.tp       = 0;
