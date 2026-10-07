@@ -29,29 +29,81 @@ Reglas (spec cerrado):
 
 import argparse
 import bisect
+import calendar
 import csv
 import math
 import sys
 from datetime import datetime, timezone
 
 
+def to_epoch(datestr, timestr):
+    y, mo, d = map(int, datestr.split('.'))
+    hh, mi, ss = map(int, timestr.split(':'))
+    return calendar.timegm((y, mo, d, hh, mi, ss))
+
+
 def load(path):
+    with open(path) as f:
+        first = f.readline()
+    delim = ';' if ';' in first else '\t'
     rows = []
     with open(path) as f:
-        for row in csv.DictReader(f, delimiter=';'):
+        for row in csv.DictReader(f, delimiter=delim):
             try:
-                t = int(row['time'])
-                o = float(row['open'])
-                h = float(row['high'])
-                l = float(row['low'])
-                c = float(row['close'])
-                spread = int(row['spread'])
+                if 'time' in row:
+                    t = int(row['time'])
+                    o = float(row['open'])
+                    h = float(row['high'])
+                    l = float(row['low'])
+                    c = float(row['close'])
+                    spread = int(row['spread'])
+                else:
+                    t = to_epoch(row['<DATE>'], row['<TIME>'])
+                    o = float(row['<OPEN>'])
+                    h = float(row['<HIGH>'])
+                    l = float(row['<LOW>'])
+                    c = float(row['<CLOSE>'])
+                    spread = int(row['<SPREAD>'])
             except (KeyError, ValueError):
                 continue
             rows.append((t, o, h, l, c, spread))
     if not rows:
         sys.exit('Error: CSV vacio o formato invalido: ' + path)
     return rows
+
+
+def load_many(paths):
+    merged = []
+    for p in paths:
+        merged += load(p)
+    merged.sort(key=lambda r: r[0])
+    out = []
+    prev = None
+    for r in merged:
+        if r[0] == prev:
+            continue
+        out.append(r)
+        prev = r[0]
+    return out
+
+
+def derive_h1(m5):
+    h1 = []
+    cur = None
+    for t, o, h, l, c, sp in m5:
+        key = t - (t % 3600)
+        if cur is None or cur[0] != key:
+            if cur:
+                h1.append(cur)
+            cur = [key, o, h, l, c, sp]
+        else:
+            cur[2] = max(cur[2], h)
+            cur[3] = min(cur[3], l)
+            cur[4] = c
+            cur[5] = max(cur[5], sp)
+    if cur:
+        h1.append(cur)
+    return h1
 
 
 def ema_series(vals, period):
@@ -112,8 +164,10 @@ def write_svg(path, xs, ys, title):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('h1_csv')
-    ap.add_argument('m5_csv')
+    ap.add_argument('m5_csv', nargs='+',
+                    help='CSV(s) M5 (MT5 nativo o ExportHistory). Si son varios, se fusionan.')
+    ap.add_argument('--h1-csv', default=None,
+                    help='Opcional: CSV H1. Si no se pasa, H1 se deriva del M5.')
     ap.add_argument('--risk', type=float, default=0.01)
     ap.add_argument('--tp-r', type=float, default=2.0)
     ap.add_argument('--sl-buffer-pts', type=float, default=20.0)
@@ -129,8 +183,8 @@ def main():
     ap.add_argument('--start-capital', type=float, default=10000.0)
     a = ap.parse_args()
 
-    h1 = load(a.h1_csv)
-    m5 = load(a.m5_csv)
+    h1 = load(a.h1_csv) if a.h1_csv else derive_h1(load_many(a.m5_csv))
+    m5 = load_many(a.m5_csv)
 
     h1c = [r[4] for r in h1]
     h1e50 = ema_series(h1c, 50)
@@ -329,8 +383,9 @@ def main():
     l_s = [x[RES_R] for x in closed if x[RES_R] is not None and x[RES_R] < 0]
 
     out = []
+    src = a.m5_csv[0] if len(a.m5_csv) == 1 else ('%d archivos' % len(a.m5_csv))
     out.append('=' * 58)
-    out.append('EMA200-PBR | %s | %d velas M5 | %.1f dias' % (a.m5_csv, n, days))
+    out.append('EMA200-PBR | %s | %d velas M5 | %.1f dias' % (src, n, days))
     out.append('=' * 58)
     out.append('Ventana servidor: %04d-%04d | TP %.1fR | SL buffer %g pts | riesgo %.1f%%' %
                (a.win_start, a.win_end, a.tp_r, a.sl_buffer_pts, a.risk * 100))
