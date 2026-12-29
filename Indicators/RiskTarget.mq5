@@ -11,10 +11,10 @@
 #property description "Modo Fijo: Entry anclada; arrastrar Entry mueve SL+TP juntos; SL/TP son autonomos."
 
 input group "--- RiskTarget Panel ---"
-input int    InpX          = 10;
-input int    InpY          = 100;
-input double InpRiskPct    = 1.0;
-input double InpSlPips     = 500.0;
+input int    InpX          = 1;
+input int    InpY          = 120;
+input double InpRiskPct    = 0.5;
+input double InpSlPips     = 50.0;
 input double InpTpMult     = 2.0;
 
 #define PREFIX "RT_"
