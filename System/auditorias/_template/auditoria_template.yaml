@@ -1,0 +1,6 @@
+estrategia_id: ""
+version_reglas: 1
+auditor: "Prado"
+fichas_evaluadas: [] #ids de fecha ciegas, sin P&L ni futuro
+veredicto: "" # Cumple | No_cumple | No_evaluable
+fecha: ""

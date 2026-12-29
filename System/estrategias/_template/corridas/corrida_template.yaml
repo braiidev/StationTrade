@@ -1,0 +1,21 @@
+id: ""
+estrategia_id: ""
+version_regla: 1
+perfil_costes: "" # fijo | realista | doble
+hash_motor: ""
+hash_datos: ""
+fecha: ""
+periodo_evaluado:
+  inicio: ""
+  fin: ""
+  # excluye holdout
+metricas_R:
+  esperanza: null
+  drawdown_max: null
+  winrate: null
+descartes: [] # señales validas no tomadas
+
+bateria_pruebas:
+  - nombre: ""
+    veredicto: "" # A_favor | En_contra | En_el_borde
+    nota: ""

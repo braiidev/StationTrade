@@ -1,0 +1,14 @@
+id: ""
+nombre: ""
+estado: "Hipotesis" # Hipotesis | En_Prueba | Laboratorio | Vivo | Retirada
+fecha_creacion: "" # YYYY-MM-DD
+
+supuestos_generales: [] # lista de strings, supuestos de alto nivel
+reglas:
+  version: 1
+  entrada: ""
+  salida: ""
+  gestion_riesgo: ""
+  supuestos_y_huecos: [] # atado a ESTA version puntual
+
+# corridas/ viven como archivos sueltos en estrategias/<nombre>/corridas/
