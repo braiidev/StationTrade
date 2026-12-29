@@ -1,0 +1,5 @@
+recurso: "" # path de la carpeta bloqueada, ej: "estrategias/ruptura-rango-01"
+agente: "" # quién tomó el lock: aarons | murphy | prado | douglas | graham
+desde: "" # timestamp ISO, ej: "2026-12-29T14:30:00"
+ttl_minutos: 30 # pasado este tiempo, se considera colgado y liberable
+tarea: "" # 1 frase: qué está haciendo
