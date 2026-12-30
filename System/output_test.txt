@@ -1,0 +1,50 @@
+============================= test session starts ==============================
+platform linux -- Python 3.14.4, pytest-9.2.0, pluggy-1.7.0 -- /home/braiidev/Trading/System/.venv/bin/python3
+cachedir: .pytest_cache
+rootdir: /home/braiidev/Trading/System
+collecting ... collected 20 items
+
+motor/tests/test_ingesta.py::TestVacios::test_bid_presente_ask_vacio PASSED [  5%]
+motor/tests/test_ingesta.py::TestVacios::test_ask_presente_bid_vacio PASSED [ 10%]
+motor/tests/test_ingesta.py::TestVacios::test_ambos_vacios PASSED        [ 15%]
+motor/tests/test_ingesta.py::TestVacios::test_last_volume_vacios_por_defecto PASSED [ 20%]
+motor/tests/test_ingesta.py::TestVacios::test_last_volume_con_valor PASSED [ 25%]
+motor/tests/test_ingesta.py::TestVacios::test_vacio_es_none_no_cero PASSED [ 30%]
+motor/tests/test_ingesta.py::TestTimestamps::test_timestamp_naive_y_utc PASSED [ 35%]
+motor/tests/test_ingesta.py::TestTimestamps::test_milisegundos_preservados PASSED [ 40%]
+motor/tests/test_ingesta.py::TestTimestamps::test_sin_milisegundos PASSED [ 45%]
+motor/tests/test_ingesta.py::TestEstructura::test_header_invalido_falla PASSED [ 50%]
+motor/tests/test_ingesta.py::TestEstructura::test_archivo_sin_header_falla PASSED [ 55%]
+motor/tests/test_ingesta.py::TestEstructura::test_header_only_devuelve_vacio PASSED [ 60%]
+motor/tests/test_ingesta.py::TestEstructura::test_archivo_vacio_falla PASSED [ 65%]
+motor/tests/test_ingesta.py::TestLineaCorrupta::test_linea_con_campos_de_mas_falla PASSED [ 70%]
+motor/tests/test_ingesta.py::TestLineaCorrupta::test_linea_con_campos_de_menos_falla PASSED [ 75%]
+motor/tests/test_ingesta.py::TestOrdenTemporal::test_ordenado_ok PASSED  [ 80%]
+motor/tests/test_ingesta.py::TestOrdenTemporal::test_duplicados_permitidos PASSED [ 85%]
+motor/tests/test_ingesta.py::TestOrdenTemporal::test_inversion_detectada PASSED [ 90%]
+motor/tests/test_ingesta.py::TestFlags::test_flags_parseados_fielmente PASSED [ 95%]
+motor/tests/test_ingesta.py::TestFlags::test_mismatch_flags_presencia_no_falla PASSED [100%]
+
+============================== 20 passed in 0.75s ==============================
+============================= test session starts ==============================
+platform linux -- Python 3.14.4, pytest-9.2.0, pluggy-1.7.0 -- /home/braiidev/Trading/System/.venv/bin/python3
+cachedir: .pytest_cache
+rootdir: /home/braiidev/Trading/System
+collecting ... collected 14 items
+
+motor/tests/test_higiene.py::TestMarcarPresencia::test_bid_ask_presentes PASSED [  7%]
+motor/tests/test_higiene.py::TestMarcarPresencia::test_bid_faltante PASSED [ 14%]
+motor/tests/test_higiene.py::TestMarcarPresencia::test_ask_faltante PASSED [ 21%]
+motor/tests/test_higiene.py::TestMarcarPresencia::test_ambos_faltantes PASSED [ 28%]
+motor/tests/test_higiene.py::TestMarcarDuplicados::test_sin_duplicados PASSED [ 35%]
+motor/tests/test_higiene.py::TestMarcarDuplicados::test_duplicados_internos PASSED [ 42%]
+motor/tests/test_higiene.py::TestMarcarDuplicados::test_duplicado_en_boundary PASSED [ 50%]
+motor/tests/test_higiene.py::TestMarcarFueraDeSesion::test_dia_de_semana PASSED [ 57%]
+motor/tests/test_higiene.py::TestMarcarFueraDeSesion::test_fin_de_semana PASSED [ 64%]
+motor/tests/test_higiene.py::TestDetectarHuecos::test_sin_huecos PASSED  [ 71%]
+motor/tests/test_higiene.py::TestDetectarHuecos::test_hueco_mayor_a_umbral PASSED [ 78%]
+motor/tests/test_higiene.py::TestDetectarHuecos::test_hueco_en_boundary PASSED [ 85%]
+motor/tests/test_higiene.py::TestAplicarHigiene::test_descartar_sin_quotes_preserva_conteo PASSED [ 92%]
+motor/tests/test_higiene.py::TestAplicarHigiene::test_escribe_parquet_mensual PASSED [100%]
+
+============================== 14 passed in 0.55s ==============================

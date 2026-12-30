@@ -43,3 +43,47 @@ class ReporteOrden:
     ts_actual: datetime | None
     cantidad_duplicados: int
     mensaje: str | None
+
+
+# ── Higiene ──────────────────────────────────────────────────────────────
+
+# Bitmask de estados (columna int8 en DataFrame)
+# bit 0 (1) = bid_faltante
+# bit 1 (2) = ask_faltante
+# bit 2 (4) = duplicado
+# bit 3 (8) = fuera_de_sesion
+# AMBOS_FALTANTES = 3 (derivado, no bit propio)
+# VÁLIDO = estados == 0
+ESTADO_BID_FALTANTE = 1
+ESTADO_ASK_FALTANTE = 2
+ESTADO_DUPLICADO = 4
+ESTADO_FUERA_DE_SESION = 8
+ESTADO_AMBOS_FALTANTES = 3  # 1 | 2
+
+
+@dataclass(frozen=True, slots=True)
+class Hueco:
+    """Gap entre ticks consecutivos que supera el umbral."""
+
+    inicio_utc: datetime
+    fin_utc: datetime
+    duracion_segundos: float
+
+
+@dataclass(frozen=True, slots=True)
+class ReporteHigiene:
+    """Resultado de aplicar_higiene.
+
+    Invariantes:
+    - conteo_por_estado: dict con claves int (bitmask), NO enum.
+    - conteo incluye TODOS los ticks procesados, incluso los descartados.
+    - descartados_sin_quotes: ticks con flags & 6 == 0 (sin bid ni ask).
+    - huecos_detectados: gaps > umbral_huecos_seg dentro de sesión.
+    """
+
+    rango_fechas: tuple[datetime, datetime]
+    total_ticks: int
+    descartados_sin_quotes: int
+    conteo_por_estado: dict[int, int]
+    huecos_detectados: list[Hueco]
+    fecha_proceso: datetime

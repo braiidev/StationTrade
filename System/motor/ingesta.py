@@ -95,9 +95,16 @@ def leer_csv_tick(
         # CRLF (^M$) lo maneja pandas nativo, sin configuración extra.
     )
 
-    for i, chunk in enumerate(reader):
-        if i == 0:
+    header_validado = False
+    for chunk in reader:
+        # Validar rheader en el primer chunk, incluso si está vacío
+        if not header_validado:
             _validar_columnas(chunk)
+            header_validado = True
+
+        if len(chunk) == 0:
+            continue
+
         yield _transformar_chunk(chunk)
 
 

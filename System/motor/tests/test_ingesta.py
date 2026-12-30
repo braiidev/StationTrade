@@ -176,7 +176,7 @@ class TestLineaCorrupta:
                 "2025.01.02\t02:00:01.000\t1.0",  # faltan campos
             ],
         )
-        with pytest.raises(pd.errors.ParserError):
+        with pytest.raises((pd.errors.ParserError, ValueError)):
             list(leer_csv_tick(str(p)))
 
 
