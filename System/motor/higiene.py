@@ -123,14 +123,24 @@ def detectar_huecos(
 
     huecos = []
     mask = gaps.dt.total_seconds() > UMBRAL_HUECOS_SEG
-    for idx in mask[mask].index:
-        huecos.append(
-            Hueco(
-                inicio_utc=ts.iloc[idx - 1].to_pydatetime() if idx > 0 else ts_anterior,
-                fin_utc=ts.iloc[idx].to_pydatetime(),
-                duracion_segundos=float(gaps.loc[idx].total_seconds()),
+
+    # Iterar sobre posiciones, no indices
+    for pos in range(len(ts)):
+        if mask.iloc[pos]:
+            if pos > 0:
+                inicio_utc = ts.iloc[pos - 1].to_pydatetime()
+            elif ts_anterior is not None:
+                inicio_utc = ts_anterior
+            else:
+                continue  # primer tick del archivo, no hay gap real
+
+            huecos.append(
+                Hueco(
+                    inicio_utc=inicio_utc,
+                    fin_utc=ts.iloc[pos].to_pydatetime(),
+                    duracion_segundos=float(gaps.iloc[pos].total_seconds()),
+                )
             )
-        )
 
     return huecos, ts.iloc[-1].to_pydatetime()
 
