@@ -35,7 +35,7 @@ print(f"\nPrimeras velas:\n{df_velas.head()}")
 print(f"\nÚltimas velas:\n{df_velas.tail()}")
 
 # Verificaciones de integridad
-weekend = df_velas[df_velas["timestamp_inicio"].dt.dayofweek >= 5]
+weekend = df_velas[df_velas["timestamp_inicio"].dt.day_of_week >= 5]
 print(f"\nVelas en fin de semana: {len(weekend)} (debe ser 0)")
 
 # Gaps en la grilla (esperables en boundaries de día)
@@ -51,3 +51,13 @@ if len(unexpected_gaps) > 0:
             f"{df_velas['timestamp_inicio'].iloc[idx]} "
             f"({diffs[idx]})"
         )
+total_ticks_en_velas = int(df_velas["n_ticks"].sum())
+print(f"\n=== Chequeo de Conservación ===")
+print(f"Suma n_ticks en velas: {total_ticks_en_velas:,}")
+print(f"Esperado (de Higiene): 24,045,111")
+if total_ticks_en_velas == 24_045_111:
+    print("✓ CONSERVACIÓN OK — ningún tick se perdió ni duplicó")
+else:
+    diferencia = total_ticks_en_velas - 24_045_111
+    print(f"✗ CONSERVACIÓN FALLIDA — diferencia: {diferencia:+,} ticks")
+    print("  Posible bug en carry entre parquets o en el reindex")

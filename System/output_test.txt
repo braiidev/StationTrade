@@ -25,55 +25,20 @@ motor/tests/test_ingesta.py::TestOrdenTemporal::test_inversion_detectada PASSED 
 motor/tests/test_ingesta.py::TestFlags::test_flags_parseados_fielmente PASSED [ 95%]
 motor/tests/test_ingesta.py::TestFlags::test_mismatch_flags_presencia_no_falla PASSED [100%]
 
-============================== 20 passed in 0.87s ==============================
+============================== 20 passed in 0.61s ==============================
 ============================= test session starts ==============================
-platform linux -- Python 3.14.4, pytest-9.2.0, pluggy-1.7.0 -- /home/braiidev/Trading/System/.venv/bin/python3
-cachedir: .pytest_cache
+platform linux -- Python 3.14.4, pytest-9.2.0, pluggy-1.7.0
 rootdir: /home/braiidev/Trading/System
-collecting ... collected 15 items
+collected 15 items
 
-motor/tests/test_higiene.py::TestMarcarPresencia::test_bid_ask_presentes PASSED [  6%]
-motor/tests/test_higiene.py::TestMarcarPresencia::test_bid_faltante PASSED [ 13%]
-motor/tests/test_higiene.py::TestMarcarPresencia::test_ask_faltante PASSED [ 20%]
-motor/tests/test_higiene.py::TestMarcarPresencia::test_ambos_faltantes PASSED [ 26%]
-motor/tests/test_higiene.py::TestMarcarDuplicados::test_sin_duplicados PASSED [ 33%]
-motor/tests/test_higiene.py::TestMarcarDuplicados::test_duplicados_internos PASSED [ 40%]
-motor/tests/test_higiene.py::TestMarcarDuplicados::test_duplicado_en_boundary PASSED [ 46%]
-motor/tests/test_higiene.py::TestMarcarFueraDeSesion::test_dia_de_semana PASSED [ 53%]
-motor/tests/test_higiene.py::TestMarcarFueraDeSesion::test_fin_de_semana PASSED [ 60%]
-motor/tests/test_higiene.py::TestDetectarHuecos::test_sin_huecos PASSED  [ 66%]
-motor/tests/test_higiene.py::TestDetectarHuecos::test_hueco_mayor_a_umbral PASSED [ 73%]
-motor/tests/test_higiene.py::TestDetectarHuecos::test_hueco_en_boundary PASSED [ 80%]
-motor/tests/test_higiene.py::TestAplicarHigiene::test_descartar_sin_quotes_preserva_conteo PASSED [ 86%]
-motor/tests/test_higiene.py::TestAplicarHigiene::test_escribe_parquet_mensual PASSED [ 93%]
-motor/tests/test_higiene.py::TestAplicarHigiene::test_chunk_cruza_boundary_de_mes PASSED [100%]
+motor/tests/test_higiene.py ...............                              [100%]
 
-============================== 15 passed in 0.75s ==============================
+============================== 15 passed in 0.54s ==============================
 ============================= test session starts ==============================
-platform linux -- Python 3.14.4, pytest-9.2.0, pluggy-1.7.0 -- /home/braiidev/Trading/System/.venv/bin/python3
-cachedir: .pytest_cache
+platform linux -- Python 3.14.4, pytest-9.2.0, pluggy-1.7.0
 rootdir: /home/braiidev/Trading/System
-collecting ... collected 9 items
+collected 9 items
 
-motor/tests/test_resampleo.py::TestCarryEntreParquets::test_vela_cruza_boundary_de_dos_parquets PASSED [ 11%]
-motor/tests/test_resampleo.py::TestSoloUnLado::test_ventana_solo_bid PASSED [ 22%]
-motor/tests/test_resampleo.py::TestSoloUnLado::test_ventana_solo_ask PASSED [ 33%]
-motor/tests/test_resampleo.py::TestVentanaVacia::test_reindex_crea_ventanas_vacias PASSED [ 44%]
-motor/tests/test_resampleo.py::TestUmbralMinimoTicks::test_exactamente_umbral_no_es_incompleto PASSED [ 55%]
-motor/tests/test_resampleo.py::TestUmbralMinimoTicks::test_uno_menos_que_umbral_es_incompleto PASSED [ 66%]
-motor/tests/test_resampleo.py::TestPlanaDesagregada::test_plana_bid_pero_no_ask PASSED [ 77%]
-motor/tests/test_resampleo.py::TestPlanaDesagregada::test_plana_ambos_lados PASSED [ 88%]
-motor/tests/test_resampleo.py::TestCerrarVentana::test_devuelve_vela_derivada PASSED [100%]
+motor/tests/test_resampleo.py .........                                  [100%]
 
-=============================== warnings summary ===============================
-motor/tests/test_resampleo.py::TestCarryEntreParquets::test_vela_cruza_boundary_de_dos_parquets
-motor/tests/test_resampleo.py::TestVentanaVacia::test_reindex_crea_ventanas_vacias
-  /home/braiidev/Trading/System/motor/resampleo.py:118: Pandas4Warning: DatetimeIndex.dayofweek is deprecated and will be removed in a future version. Use DatetimeIndex.day_of_week instead.
-    full_grid = full_grid[full_grid.dayofweek < 5]  # D2: excluir finde
-
-motor/tests/test_resampleo.py::TestVentanaVacia::test_reindex_crea_ventanas_vacias
-  /home/braiidev/Trading/System/motor/tests/test_resampleo.py:165: Pandas4Warning: Series.dt.dayofweek is deprecated and will be removed in a future version. Use Series.dt.day_of_week instead.
-    weekend = df_velas[df_velas["timestamp_inicio"].dt.dayofweek >= 5]
-
--- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-======================== 9 passed, 3 warnings in 0.71s =========================
+============================== 9 passed in 0.61s ===============================

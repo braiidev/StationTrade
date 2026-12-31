@@ -115,7 +115,7 @@ def resamplear(
     grid_start = df_velas["timestamp_inicio"].min()
     grid_end = df_velas["timestamp_inicio"].max()
     full_grid = pd.date_range(start=grid_start, end=grid_end, freq=timeframe, tz="UTC")
-    full_grid = full_grid[full_grid.dayofweek < 5]  # D2: excluir finde
+    full_grid = full_grid[full_grid.day_of_week < 5]  # D2: excluir finde
 
     df_velas = df_velas.set_index("timestamp_inicio").reindex(full_grid)
     df_velas.index.name = "timestamp_inicio"

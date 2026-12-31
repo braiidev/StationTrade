@@ -162,7 +162,7 @@ class TestVentanaVacia:
         assert vela_lun["n_ticks"].iloc[0] == 1
 
         # No debe haber ventanas en fin de semana (D2)
-        weekend = df_velas[df_velas["timestamp_inicio"].dt.dayofweek >= 5]
+        weekend = df_velas[df_velas["timestamp_inicio"].dt.day_of_week >= 5]
         assert len(weekend) == 0
 
         # velas_vacias en el reporte
