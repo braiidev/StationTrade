@@ -101,3 +101,55 @@ class VelaDerivada:
     n_ticks: int  # Cantidad de ticks que componen la vela
     n_cambios_precio: int  # Cuántos ticks tuvieron precio distinto al anterior
     estados_vela: int  # Bitmask: bit0=plana, bit1=datos_incompletos
+
+
+# ── Resampleo ────────────────────────────────────────────────────────────
+
+
+@dataclass(frozen=True, slots=True)
+class VelaDerivada:
+    """Una vela M5 derivada de ticks limpios.
+
+    Invariantes (S1-S5, R2):
+    - timestamp_inicio: UTC, inicio de ventana [inicio, fin) (S1).
+    - timestamp_fin: UTC, fin de ventana (exclusivo).
+    - OHLC bid y ask separados (S2c). Cada lado usa solo sus ticks.
+    - plana_bid/plana_ask: OHLC del lado correspondiente congelado.
+    - plana: plana_bid AND plana_ask (S4).
+    - datos_incompletos: n_ticks < umbral_minimo_ticks (R2, estricto).
+    """
+
+    timestamp_inicio: datetime
+    timestamp_fin: datetime
+    open_bid: float | None
+    high_bid: float | None
+    low_bid: float | None
+    close_bid: float | None
+    open_ask: float | None
+    high_ask: float | None
+    low_ask: float | None
+    close_ask: float | None
+    n_ticks: int
+    n_cambios_precio: int
+    plana_bid: bool
+    plana_ask: bool
+    plana: bool
+    datos_incompletos: bool
+
+
+@dataclass(frozen=True, slots=True)
+class ReporteResampleo:
+    """Resultado de resamplear.
+
+    velas_vacias: ventanas con n_ticks == 0 (reindex R1B).
+    velas_datos_incompletos: ventanas con datos_incompletos == True
+        (incluye velas_vacias como subconjunto).
+    """
+
+    timeframe: str
+    rango_fechas: tuple[datetime, datetime]
+    total_velas: int
+    velas_vacias: int
+    velas_planas: int
+    velas_datos_incompletos: int
+    fecha_proceso: datetime
