@@ -87,3 +87,17 @@ class ReporteHigiene:
     conteo_por_estado: dict[int, int]
     huecos_detectados: list[Hueco]
     fecha_proceso: datetime
+
+
+@dataclass(frozen=True, slots=True)
+class VelaDerivada:
+    timestamp_inicio: datetime  # tz-aware UTC, inicio de la ventana (ej: 02:00:00)
+    timestamp_fin: datetime  # tz-aware UTC, fin de la ventana (ej: 02:05:00)
+    open: float | None
+    high: float | None
+    low: float | None
+    close: float | None
+    volume: int | None  # Suma de volumes de los ticks (si existen)
+    n_ticks: int  # Cantidad de ticks que componen la vela
+    n_cambios_precio: int  # Cuántos ticks tuvieron precio distinto al anterior
+    estados_vela: int  # Bitmask: bit0=plana, bit1=datos_incompletos

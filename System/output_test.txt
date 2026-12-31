@@ -25,7 +25,7 @@ motor/tests/test_ingesta.py::TestOrdenTemporal::test_inversion_detectada PASSED 
 motor/tests/test_ingesta.py::TestFlags::test_flags_parseados_fielmente PASSED [ 95%]
 motor/tests/test_ingesta.py::TestFlags::test_mismatch_flags_presencia_no_falla PASSED [100%]
 
-============================== 20 passed in 0.76s ==============================
+============================== 20 passed in 0.82s ==============================
 ============================= test session starts ==============================
 platform linux -- Python 3.14.4, pytest-9.2.0, pluggy-1.7.0 -- /home/braiidev/Trading/System/.venv/bin/python3
 cachedir: .pytest_cache
@@ -47,4 +47,4 @@ motor/tests/test_higiene.py::TestDetectarHuecos::test_hueco_en_boundary PASSED [
 motor/tests/test_higiene.py::TestAplicarHigiene::test_descartar_sin_quotes_preserva_conteo PASSED [ 92%]
 motor/tests/test_higiene.py::TestAplicarHigiene::test_escribe_parquet_mensual PASSED [100%]
 
-============================== 14 passed in 0.59s ==============================
+============================== 14 passed in 0.57s ==============================

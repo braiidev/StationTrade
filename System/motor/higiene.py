@@ -168,62 +168,62 @@ def aplicar_higiene(
     primer_ts: datetime | None = None
     ultimo_ts: datetime | None = None
 
-    writers: dict[str, pd.io.stata.StataWriter] = {}  # YYYY-MM → writer
-    chunks_por_mes: dict[
-        str, list[pd.DataFrame]
-    ] = {}  # Acumular chunks por mes para escribir al final
-    try:
-        for chunk in chunks:
-            if len(chunk) == 0:
-                continue
+    # Buffer para el mes actual (no todo el año)
+    mes_actual: str | None = None
+    chunks_mes_actual: list[pd.DataFrame] = []
 
-            # Marcar estados
-            estados = marcar_presencia(chunk)
-            est_dup, ts_anterior = marcar_duplicados(chunk, ts_anterior)
-            estados |= est_dup
-            est_fuera = marcar_fuera_de_sesion(chunk)
-            estados |= est_fuera
+    for chunk in chunks:
+        if len(chunk) == 0:
+            continue
 
-            # Detectar huecos
-            huecos_chunk, ts_anterior = detectar_huecos(chunk, ts_anterior)
-            huecos_detectados.extend(huecos_chunk)
+        # Marcar estados
+        estados = marcar_presencia(chunk)
+        est_dup, ts_anterior = marcar_duplicados(chunk, ts_anterior)
+        estados |= est_dup
+        est_fuera = marcar_fuera_de_sesion(chunk)
+        estados |= est_fuera
 
-            # Contar estados
-            for est, count in estados.value_counts().items():
-                conteo_por_estado[int(est)] = conteo_por_estado.get(int(est), 0) + int(
-                    count
+        # Detectar huecos
+        huecos_chunk, ts_anterior = detectar_huecos(chunk, ts_anterior)
+        huecos_detectados.extend(huecos_chunk)
+
+        # Contar estados
+        for est, count in estados.value_counts().items():
+            conteo_por_estado[int(est)] = conteo_por_estado.get(int(est), 0) + int(
+                count
+            )
+
+        # Contar descartados (sin quotes)
+        sin_quotes = (chunk["flags"] & 6) == 0
+        descartados_sin_quotes += int(sin_quotes.sum())
+
+        # Filtrar descartados
+        chunk_limpio = chunk[~sin_quotes].copy()
+        chunk_limpio["estados"] = estados[~sin_quotes]
+
+        # Rango de fechas
+        if primer_ts is None:
+            primer_ts = chunk["timestamp_utc"].iloc[0].to_pydatetime()
+        ultimo_ts = chunk["timestamp_utc"].iloc[-1].to_pydatetime()
+        total_ticks += len(chunk)
+
+        # Procesar chunks limpios por mes
+        if len(chunk_limpio) > 0:
+            mes_chunk = chunk_limpio["timestamp_utc"].iloc[0].strftime("%Y-%m")
+
+            # Si cambió el mes, flushear el anterior
+            if mes_actual is not None and mes_chunk != mes_actual:
+                _escribir_parquet_mes(
+                    simbolo, mes_actual, chunks_mes_actual, output_dir
                 )
+                chunks_mes_actual = []
 
-            # Contar descartados (sin quotes)
-            sin_quotes = (chunk["flags"] & 6) == 0
-            descartados_sin_quotes += int(sin_quotes.sum())
+            mes_actual = mes_chunk
+            chunks_mes_actual.append(chunk_limpio)
 
-            # Filtrar descartados
-            chunk_limpio = chunk[~sin_quotes].copy()
-            chunk_limpio["estados"] = estados[~sin_quotes]
-
-            # Rango de fechas
-            if primer_ts is None:
-                primer_ts = chunk["timestamp_utc"].iloc[0].to_pydatetime()
-            ultimo_ts = chunk["timestamp_utc"].iloc[-1].to_pydatetime()
-            total_ticks += len(chunk)
-
-            # Acumular chunks por mes
-            if len(chunk_limpio) > 0:
-                mes = chunk_limpio["timestamp_utc"].iloc[0].strftime("%Y-%m")
-                if mes not in chunks_por_mes:
-                    chunks_por_mes[mes] = []
-                chunks_por_mes[mes].append(chunk_limpio)
-
-        # Escribir parquet por mes
-        for mes, chunks_mes in chunks_por_mes.items():
-            df_completo = pd.concat(chunks_mes, ignore_index=True)
-            path_parquet = output_dir / f"{simbolo}_tick_{mes}.parquet"
-            df_completo.to_parquet(path_parquet, index=False)
-
-    finally:
-        # Cerrar writers (no aplica con to_parquet append, pero por si cambia)
-        pass
+    # Flushear el último mes
+    if mes_actual is not None and chunks_mes_actual:
+        _escribir_parquet_mes(simbolo, mes_actual, chunks_mes_actual, output_dir)
 
     return ReporteHigiene(
         rango_fechas=(primer_ts, ultimo_ts)
@@ -235,3 +235,17 @@ def aplicar_higiene(
         huecos_detectados=huecos_detectados,
         fecha_proceso=datetime.now(timezone.utc),
     )
+
+
+def _escribir_parquet_mes(
+    simbolo: str,
+    mes: str,
+    chunks: list[pd.DataFrame],
+    output_dir: Path,
+) -> None:
+    """Escribe un mes completo a parquet y libera memoria."""
+    if not chunks:
+        return
+    df_completo = pd.concat(chunks, ignore_index=True)
+    path_parquet = output_dir / f"{simbolo}_tick_{mes}.parquet"
+    df_completo.to_parquet(path_parquet, index=False)
