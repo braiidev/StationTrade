@@ -209,17 +209,21 @@ def aplicar_higiene(
 
         # Procesar chunks limpios por mes
         if len(chunk_limpio) > 0:
-            mes_chunk = chunk_limpio["timestamp_utc"].iloc[0].strftime("%Y-%m")
-
-            # Si cambió el mes, flushear el anterior
-            if mes_actual is not None and mes_chunk != mes_actual:
-                _escribir_parquet_mes(
-                    simbolo, mes_actual, chunks_mes_actual, output_dir
-                )
-                chunks_mes_actual = []
-
-            mes_actual = mes_chunk
-            chunks_mes_actual.append(chunk_limpio)
+            # FIX [A]: partir por mes ANTES de bufferizar.
+            # Bug original: el chunk se etiquetaba con el mes de su primera
+            # fila, y un chunk que cruzaba el boundary (vie 31/ene → lun 3/feb)
+            # archivaba febrero dentro del parquet de enero.
+            # Z1: la Serie de mes es externa al groupby, nunca entra al
+            # DataFrame — no hay columna que dropear.
+            mes_por_fila = chunk_limpio["timestamp_utc"].dt.strftime("%Y-%m")
+            for mes_sub, sub_df in chunk_limpio.groupby(mes_por_fila, sort=True):
+                if mes_actual is not None and mes_sub != mes_actual:
+                    _escribir_parquet_mes(
+                        simbolo, mes_actual, chunks_mes_actual, output_dir
+                    )
+                    chunks_mes_actual = []
+                mes_actual = mes_sub
+                chunks_mes_actual.append(sub_df)
 
     # Flushear el último mes
     if mes_actual is not None and chunks_mes_actual:
@@ -243,9 +247,23 @@ def _escribir_parquet_mes(
     chunks: list[pd.DataFrame],
     output_dir: Path,
 ) -> None:
-    """Escribe un mes completo a parquet y libera memoria."""
+    """Escribe un mes completo a parquet y libera memoria.
+
+    FIX [Y]: validación de uniformidad EN MEMORIA antes de escribir.
+    Si el día de mañana vuelve a colarse un mes ajeno, explota acá,
+    no lo descubre alguien leyendo un smoke test a mano.
+    """
     if not chunks:
         return
     df_completo = pd.concat(chunks, ignore_index=True)
+
+    meses_presentes = df_completo["timestamp_utc"].dt.strftime("%Y-%m").unique()
+    if len(meses_presentes) != 1 or meses_presentes[0] != mes:
+        raise ValueError(
+            f"Parquet {simbolo}_tick_{mes} contaminado: "
+            f"contiene meses {list(meses_presentes)}. "
+            f"Contrato H2 violado — revisar lógica de partición."
+        )
+
     path_parquet = output_dir / f"{simbolo}_tick_{mes}.parquet"
     df_completo.to_parquet(path_parquet, index=False)

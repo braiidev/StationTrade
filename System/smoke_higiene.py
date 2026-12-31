@@ -48,3 +48,13 @@ if parquet.exists():
     )
 else:
     print("ERROR: No se generó el parquet.")
+
+# Verificación de frontera mensual (el bug que estamos cerrando)
+import glob
+
+for f in sorted(glob.glob(str(OUT / "*.parquet"))):
+    df = pd.read_parquet(f, columns=["timestamp_utc"])
+    mes_archivo = Path(f).stem.replace("EURUSD_tick_", "")
+    meses_datos = df["timestamp_utc"].dt.strftime("%Y-%m").unique()
+    ok = "OK" if list(meses_datos) == [mes_archivo] else "CONTAMINADO"
+    print(f"  {Path(f).name}: {len(df):>10,} ticks | meses: {list(meses_datos)} | {ok}")

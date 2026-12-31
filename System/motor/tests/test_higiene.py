@@ -199,3 +199,42 @@ class TestAplicarHigiene:
         assert len(df) == 1
         assert "estados" in df.columns
         assert df["estados"].iloc[0] == 0
+
+    def test_chunk_cruza_boundary_de_mes(self, tmp_path: Path):
+        """Bug real del smoke: chunk que arranca viernes 31/ene y termina
+        lunes 3/feb (el hueco de finde queda DENTRO del chunk).
+        H2: cada mes debe ir exactamente a SU parquet."""
+        chunks = iter(
+            [
+                _chunk_ejemplo(
+                    n_filas=2,
+                    timestamp_broker=pd.to_datetime(
+                        [
+                            "2025-01-31 23:59:59.000",
+                            "2025-02-03 00:00:01.000",
+                        ]
+                    ),
+                    timestamp_utc=pd.to_datetime(
+                        [
+                            "2025-01-31 23:59:59.000",
+                            "2025-02-03 00:00:01.000",
+                        ],
+                        utc=True,
+                    ),
+                    flags=[102, 102],
+                )
+            ]
+        )
+        aplicar_higiene(chunks, tmp_path)
+
+        pq_ene = tmp_path / "EURUSD_tick_2025-01.parquet"
+        pq_feb = tmp_path / "EURUSD_tick_2025-02.parquet"
+        assert pq_ene.exists()
+        assert pq_feb.exists()
+
+        df_ene = pd.read_parquet(pq_ene)
+        df_feb = pd.read_parquet(pq_feb)
+        assert len(df_ene) == 1
+        assert len(df_feb) == 1
+        assert df_ene["timestamp_utc"].iloc[0].month == 1
+        assert df_feb["timestamp_utc"].iloc[0].month == 2
