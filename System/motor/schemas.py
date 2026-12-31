@@ -153,3 +153,50 @@ class ReporteResampleo:
     velas_planas: int
     velas_datos_incompletos: int
     fecha_proceso: datetime
+
+
+# ── Hold-out ─────────────────────────────────────────────────────────────
+
+
+class HoldoutCerradoError(Exception):
+    """Intento de cargar el holdout sin apertura explícita previa."""
+
+
+class ManifestYaExiste(Exception):
+    """crear_manifest sobre un dataset que ya tiene manifiesto (usar forzar_nuevo)."""
+
+
+@dataclass(frozen=True, slots=True)
+class Segmento:
+    """Rango [inicio_utc, fin_utc) — fin es frontera exclusiva de vela cerrada."""
+
+    inicio_utc: datetime
+    fin_utc: datetime
+    archivo: str
+    n_velas: int
+
+
+@dataclass(frozen=True, slots=True)
+class SegmentoHoldout:
+    inicio_utc: datetime
+    fin_utc: datetime
+    archivo: str
+    n_velas: int
+    abierto: bool = False  # irreversible una vez True
+    fecha_apertura: datetime | None = None
+    motivo_apertura: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class SplitManifest:
+    """Inmutable en memoria: la única escritura legítima es abrir_holdout()."""
+
+    split_id: str
+    fecha_creacion: datetime
+    dataset_fuente: str  # sha256 del parquet fuente (trazabilidad)
+    velas_fuente: str  # path fuente usado en la creación
+    train: Segmento
+    val: Segmento
+    holdout: SegmentoHoldout
+    notas_regimen: str
+    ruta: Path  # dónde vive el JSON (para persistir apertura)

@@ -1,0 +1,28 @@
+{
+  "split_id": "split_1d3f3e469fdb",
+  "fecha_creacion": "2026-12-31T14:53:40.086311+00:00",
+  "dataset_fuente": "1d3f3e469fdb6883ca7a90ef4d7a8172ea5baa4eb1f269ae466d8389697e5d71",
+  "velas_fuente": "datos/velas/EURUSD_M5_2025.parquet",
+  "train": {
+    "inicio_utc": "2025-01-02T02:00:00+00:00",
+    "fin_utc": "2025-08-08T00:50:00+00:00",
+    "archivo": "datos/train/split_1d3f3e469fdb.parquet",
+    "n_velas": 44914
+  },
+  "val": {
+    "inicio_utc": "2025-08-08T00:50:00+00:00",
+    "fin_utc": "2025-10-02T00:30:00+00:00",
+    "archivo": "datos/val/split_1d3f3e469fdb.parquet",
+    "n_velas": 11228
+  },
+  "holdout": {
+    "inicio_utc": "2025-10-02T00:30:00+00:00",
+    "fin_utc": "2026-01-01T00:00:00+00:00",
+    "archivo": "datos/holdout/split_1d3f3e469fdb.parquet",
+    "n_velas": 18714,
+    "abierto": false,
+    "fecha_apertura": null,
+    "motivo_apertura": null
+  },
+  "notas_regimen": "Holdout cubre meses [10, 11, 12]. ADVERTENCIA: incluye Q4 (Thanksgiving, baja liquidez navide\u00f1a, spreads anchos de fin de a\u00f1o). Interpretar m\u00e9tricas con esa estacionalidad."
+}

@@ -25,7 +25,7 @@ motor/tests/test_ingesta.py::TestOrdenTemporal::test_inversion_detectada PASSED 
 motor/tests/test_ingesta.py::TestFlags::test_flags_parseados_fielmente PASSED [ 95%]
 motor/tests/test_ingesta.py::TestFlags::test_mismatch_flags_presencia_no_falla PASSED [100%]
 
-============================== 20 passed in 0.61s ==============================
+============================== 20 passed in 2.24s ==============================
 ============================= test session starts ==============================
 platform linux -- Python 3.14.4, pytest-9.2.0, pluggy-1.7.0
 rootdir: /home/braiidev/Trading/System
@@ -33,7 +33,7 @@ collected 15 items
 
 motor/tests/test_higiene.py ...............                              [100%]
 
-============================== 15 passed in 0.54s ==============================
+============================== 15 passed in 0.58s ==============================
 ============================= test session starts ==============================
 platform linux -- Python 3.14.4, pytest-9.2.0, pluggy-1.7.0
 rootdir: /home/braiidev/Trading/System
@@ -41,4 +41,12 @@ collected 9 items
 
 motor/tests/test_resampleo.py .........                                  [100%]
 
-============================== 9 passed in 0.61s ===============================
+============================== 9 passed in 0.69s ===============================
+============================= test session starts ==============================
+platform linux -- Python 3.14.4, pytest-9.2.0, pluggy-1.7.0
+rootdir: /home/braiidev/Trading/System
+collected 11 items
+
+motor/tests/test_holdout.py ...........                                  [100%]
+
+============================== 11 passed in 0.74s ==============================
