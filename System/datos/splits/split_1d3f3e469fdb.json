@@ -1,6 +1,6 @@
 {
   "split_id": "split_1d3f3e469fdb",
-  "fecha_creacion": "2026-12-31T14:53:40.086311+00:00",
+  "fecha_creacion": "2027-01-02T09:51:45.856966+00:00",
   "dataset_fuente": "1d3f3e469fdb6883ca7a90ef4d7a8172ea5baa4eb1f269ae466d8389697e5d71",
   "velas_fuente": "datos/velas/EURUSD_M5_2025.parquet",
   "train": {
