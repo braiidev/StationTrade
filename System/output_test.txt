@@ -50,3 +50,21 @@ collected 11 items
 motor/tests/test_holdout.py ...........                                  [100%]
 
 ============================== 11 passed in 0.61s ==============================
+============================= test session starts ==============================
+platform linux -- Python 3.14.4, pytest-9.2.0, pluggy-1.7.0 -- /home/braiidev/Trading/System/.venv/bin/python3
+cachedir: .pytest_cache
+rootdir: /home/braiidev/Trading/System
+collecting ... collected 10 items
+
+motor/tests/test_normalizador.py::TestRechazos::test_riesgo_cero_rechaza_y_el_lote_sigue PASSED [ 10%]
+motor/tests/test_normalizador.py::TestRechazos::test_riesgo_negativo_rechaza PASSED [ 20%]
+motor/tests/test_normalizador.py::TestRechazos::test_riesgo_nan_rechaza PASSED [ 30%]
+motor/tests/test_normalizador.py::TestRechazos::test_bruto_nan_rechaza PASSED [ 40%]
+motor/tests/test_normalizador.py::TestAritmetica::test_passthrough_de_signo_long_y_short PASSED [ 50%]
+motor/tests/test_normalizador.py::TestAritmetica::test_costes_superan_bruto_da_r_negativo_sin_error PASSED [ 60%]
+motor/tests/test_normalizador.py::TestAritmetica::test_formula_exacta PASSED [ 70%]
+motor/tests/test_normalizador.py::TestReporte::test_lote_vacio_sin_division_por_cero PASSED [ 80%]
+motor/tests/test_normalizador.py::TestReporte::test_lote_de_una_operacion_desviacion_none PASSED [ 90%]
+motor/tests/test_normalizador.py::TestReporte::test_estadisticas_manualmente_verificables PASSED [100%]
+
+============================== 10 passed in 0.05s ==============================

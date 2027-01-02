@@ -200,3 +200,45 @@ class SplitManifest:
     holdout: SegmentoHoldout
     notas_regimen: str
     ruta: Path  # dónde vive el JSON (para persistir apertura)
+
+
+# ── Normalizador ─────────────────────────────────────────────────────────
+
+
+@dataclass(frozen=True, slots=True)
+class OperacionBacktest:
+    """Output del Simulador, input del Normalizador.
+
+    N1=b: todo lo que requiere conocimiento de mercado (pip_size, dirección,
+    precios) ya fue resuelto por el Simulador. El Normalizador recibe pips
+    con signo y R inicial, no precios crudos.
+    """
+
+    operacion_id: str
+    estrategia_id: str
+    version_reglas: int
+    timestamp_entrada: datetime
+    timestamp_salida: datetime
+    resultado_bruto_pips: float  # con signo, calculado por el Simulador
+    riesgo_inicial_1R: float  # en pips
+    costes_pips: float  # perfil_costes ya aplicado upstream (N2)
+
+
+@dataclass(frozen=True, slots=True)
+class OperacionNormalizada:
+    operacion_id: str
+    estrategia_id: str
+    version_reglas: int
+    resultado_bruto_pips: float
+    resultado_en_R: float
+    costes_aplicados_pips: float
+
+
+@dataclass(frozen=True, slots=True)
+class ReporteNormalizador:
+    operaciones_totales: int  # total en el lote de entrada
+    operaciones_validas: int  # usadas para estadísticas (n para esperanza/desviación)
+    operaciones_rechazadas: int  # descartadas
+    esperanza_en_R: float | None
+    desviacion_en_R: float | None
+    advertencias: list[str]
