@@ -142,11 +142,34 @@ def crear_manifest(
     return manifest
 
 
+_MESES = [
+    "Ene",
+    "Feb",
+    "Mar",
+    "Abr",
+    "May",
+    "Jun",
+    "Jul",
+    "Ago",
+    "Sep",
+    "Oct",
+    "Nov",
+    "Dic",
+]
+
+
 def _generar_notas_regimen(holdout: SegmentoHoldout) -> str:
-    """HD1: documenta la estacionalidad del trimestre de holdout."""
-    meses = pd.date_range(holdout.inicio_utc, holdout.fin_utc, freq="D").month.unique()
+    """HD1: documenta la estacionalidad del rango de holdout."""
+    # meses cubiertos entre inicio y fin (robusto a salto de año)
+    cursor = holdout.inicio_utc.replace(day=1)
+    meses: set[int] = set()
+    while cursor <= holdout.fin_utc:
+        meses.add(cursor.month)
+        cursor = (cursor.replace(day=28) + pd.Timedelta(days=4)).replace(day=1)
+
     lista = ", ".join(f"{m:02d}" for m in sorted(meses))
-    nota = f"Holdout cubre meses [{lista}]."
+    arranque = f"{holdout.inicio_utc.day:02d}-{_MESES[holdout.inicio_utc.month - 1]}"
+    nota = f"Holdout arranca {arranque}, cubre mayormente meses [{lista}]."
     if 11 in meses or 12 in meses:
         nota += (
             " ADVERTENCIA: incluye Q4 (Thanksgiving, baja liquidez navideña, "

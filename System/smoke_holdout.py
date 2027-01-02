@@ -9,13 +9,18 @@ from motor.schemas import HoldoutCerradoError
 VELAS = Path("datos/velas/EURUSD_M5_2025.parquet")
 
 # Paso 0: materializar velas (gap del spec — Resampleo no persistía a disco)
+# if not VELAS.exists():
+#     VELAS.parent.mkdir(parents=True, exist_ok=True)
+#     parquets = sorted(Path("datos/limpios").glob("EURUSD_tick_*.parquet"))
+#     print(f"Resampleando {len(parquets)} parquets → velas... (~1-2 min)")
+#     df_velas, _ = resamplear(parquets, timeframe="5min")
+#     df_velas.to_parquet(VELAS, index=False)
+#     print(f"Velas materializadas: {VELAS} ({VELAS.stat().st_size / 1e6:.1f} MB)")
 if not VELAS.exists():
-    VELAS.parent.mkdir(parents=True, exist_ok=True)
-    parquets = sorted(Path("datos/limpios").glob("EURUSD_tick_*.parquet"))
-    print(f"Resampleando {len(parquets)} parquets → velas... (~1-2 min)")
-    df_velas, _ = resamplear(parquets, timeframe="5min")
-    df_velas.to_parquet(VELAS, index=False)
-    print(f"Velas materializadas: {VELAS} ({VELAS.stat().st_size / 1e6:.1f} MB)")
+    raise FileNotFoundError(
+        "El maestro de velas fue borrado post-split (decisión de gobernanza). "
+        "No re-correr este smoke sin re-crear el split desde cero."
+    )
 
 # Paso 1: crear manifest
 print("\nCreando manifest...")
